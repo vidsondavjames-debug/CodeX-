@@ -1,0 +1,2872 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>JS Masterclass — 10 Week Course</title>
+    <style>
+      /* ── Reset & Base ── */
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      html,
+      body {
+        height: 100%;
+      }
+      body {
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        background: #0d0f17;
+        color: #e2e8f0;
+        display: flex;
+        height: 100vh;
+        overflow: hidden;
+        font-size: 14px;
+      }
+      ::-webkit-scrollbar {
+        width: 5px;
+      }
+      ::-webkit-scrollbar-track {
+        background: #0d0f17;
+      }
+      ::-webkit-scrollbar-thumb {
+        background: #252840;
+        border-radius: 99px;
+      }
+
+      /* ── Layout ── */
+      #sidebar {
+        width: 250px;
+        min-width: 250px;
+        background: #090b12;
+        border-right: 1px solid #1a1e30;
+        display: flex;
+        flex-direction: column;
+        height: 100vh;
+        overflow: hidden;
+      }
+      #main {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+        min-width: 0;
+      }
+
+      /* ── Sidebar Header ── */
+      .sb-logo {
+        padding: 16px 14px 12px;
+        border-bottom: 1px solid #1a1e30;
+        flex-shrink: 0;
+      }
+      .sb-logo h1 {
+        font-size: 15px;
+        font-weight: 700;
+        color: #e2e8f0;
+      }
+      .sb-logo h1 span {
+        color: #00d68f;
+      }
+      .sb-logo p {
+        font-size: 10px;
+        color: #404670;
+        margin-top: 2px;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+      }
+
+      /* ── Stats Bar ── */
+      .sb-stats {
+        display: flex;
+        gap: 6px;
+        padding: 10px 12px;
+        border-bottom: 1px solid #1a1e30;
+        flex-shrink: 0;
+      }
+      .stat {
+        flex: 1;
+        background: #111420;
+        border: 1px solid #1a1e30;
+        border-radius: 8px;
+        padding: 7px 4px;
+        text-align: center;
+      }
+      .stat-n {
+        font-size: 16px;
+        font-weight: 700;
+        color: #00d68f;
+      }
+      .stat-l {
+        font-size: 9px;
+        color: #404670;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        margin-top: 1px;
+      }
+
+      /* ── Progress ── */
+      .sb-prog {
+        padding: 9px 12px 8px;
+        border-bottom: 1px solid #1a1e30;
+        flex-shrink: 0;
+      }
+      .prog-row {
+        display: flex;
+        justify-content: space-between;
+        font-size: 10px;
+        color: #404670;
+        margin-bottom: 5px;
+      }
+      .prog-row span:last-child {
+        color: #8892aa;
+      }
+      .prog-track {
+        background: #1a1e30;
+        border-radius: 99px;
+        height: 4px;
+        overflow: hidden;
+      }
+      .prog-fill {
+        height: 100%;
+        border-radius: 99px;
+        background: linear-gradient(90deg, #00d68f, #4d8dff);
+        transition: width 0.5s ease;
+      }
+
+      /* ── Nav ── */
+      .sb-nav {
+        flex: 1;
+        overflow-y: auto;
+        padding: 4px 0 12px;
+      }
+
+      /* Week group */
+      .week-group {
+        margin-bottom: 2px;
+      }
+      .week-header {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 7px 14px;
+        cursor: pointer;
+        user-select: none;
+        transition: background 0.15s;
+      }
+      .week-header:hover {
+        background: #111420;
+      }
+      .week-dot {
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: #252840;
+        flex-shrink: 0;
+        transition: background 0.2s;
+      }
+      .week-dot.done {
+        background: #00d68f;
+      }
+      .week-dot.active-wk {
+        background: #4d8dff;
+      }
+      .week-name {
+        font-size: 11px;
+        font-weight: 600;
+        color: #6a7490;
+        flex: 1;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .week-name.open {
+        color: #e2e8f0;
+      }
+      .week-arrow {
+        font-size: 12px;
+        color: #303560;
+        transition: transform 0.2s;
+      }
+      .week-arrow.open {
+        transform: rotate(90deg);
+        color: #4d8dff;
+      }
+      .week-locked-msg {
+        padding: 4px 14px 8px 30px;
+        font-size: 10px;
+        color: #303560;
+      }
+
+      /* Lesson items */
+      .lesson-item {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 5px 14px 5px 30px;
+        cursor: pointer;
+        transition: background 0.1s;
+      }
+      .lesson-item:hover:not(.locked) {
+        background: #111420;
+      }
+      .lesson-item.active {
+        background: rgba(0, 214, 143, 0.07);
+      }
+      .lesson-item.active .li-name {
+        color: #00d68f;
+      }
+      .lesson-item.locked {
+        opacity: 0.35;
+        cursor: not-allowed;
+      }
+      .li-icon {
+        font-size: 13px;
+        flex-shrink: 0;
+      }
+      .li-name {
+        font-size: 11px;
+        color: #7a8499;
+        flex: 1;
+        line-height: 1.35;
+      }
+      .li-done {
+        font-size: 11px;
+        color: #00d68f;
+      }
+      .li-lock {
+        font-size: 10px;
+        color: #303560;
+      }
+
+      /* ── Top Bar ── */
+      #topbar {
+        background: #090b12;
+        border-bottom: 1px solid #1a1e30;
+        height: 44px;
+        display: flex;
+        align-items: center;
+        padding: 0 20px;
+        gap: 12px;
+        flex-shrink: 0;
+      }
+      #breadcrumb {
+        font-size: 12px;
+        color: #404670;
+        flex: 1;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      #breadcrumb b {
+        color: #8892aa;
+      }
+      .xp-pill {
+        font-size: 12px;
+        font-weight: 700;
+        color: #fbbf24;
+        background: rgba(251, 191, 36, 0.1);
+        padding: 3px 12px;
+        border-radius: 99px;
+        white-space: nowrap;
+        flex-shrink: 0;
+      }
+
+      /* ── Content Area ── */
+      #content {
+        flex: 1;
+        overflow-y: auto;
+        padding: 24px;
+      }
+      .content-inner {
+        max-width: 760px;
+      }
+
+      /* ── Welcome Screen ── */
+      .welcome h2 {
+        font-size: 26px;
+        font-weight: 700;
+        margin-bottom: 10px;
+      }
+      .welcome h2 span {
+        color: #00d68f;
+      }
+      .welcome p {
+        font-size: 13px;
+        color: #8892aa;
+        line-height: 1.75;
+        margin-bottom: 10px;
+      }
+      .welcome-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+        margin-top: 16px;
+      }
+      .wcard {
+        background: #111420;
+        border: 1px solid #1a1e30;
+        border-radius: 10px;
+        padding: 14px;
+      }
+      .wcard-icon {
+        font-size: 20px;
+        margin-bottom: 6px;
+      }
+      .wcard-title {
+        font-size: 13px;
+        font-weight: 700;
+        color: #c8cfe0;
+        margin-bottom: 3px;
+      }
+      .wcard-desc {
+        font-size: 11px;
+        color: #404670;
+        line-height: 1.5;
+      }
+      .start-btn {
+        margin-top: 18px;
+        padding: 12px 28px;
+        border-radius: 10px;
+        background: linear-gradient(90deg, #00d68f, #4d8dff);
+        color: #0d0f17;
+        border: none;
+        font-size: 14px;
+        font-weight: 700;
+        cursor: pointer;
+        transition: opacity 0.2s;
+      }
+      .start-btn:hover {
+        opacity: 0.88;
+      }
+
+      /* ── Lesson View ── */
+      .lesson-week-tag {
+        display: inline-block;
+        font-size: 10px;
+        font-weight: 700;
+        color: #4d8dff;
+        background: rgba(77, 141, 255, 0.1);
+        padding: 3px 10px;
+        border-radius: 99px;
+        margin-bottom: 10px;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+      }
+      .lesson-title {
+        font-size: 24px;
+        font-weight: 700;
+        color: #e2e8f0;
+        margin-bottom: 10px;
+        line-height: 1.25;
+      }
+      .lesson-meta {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+        margin-bottom: 16px;
+      }
+      .meta-pill {
+        font-size: 11px;
+        color: #8892aa;
+        background: #111420;
+        border: 1px solid #1a1e30;
+        padding: 3px 10px;
+        border-radius: 99px;
+      }
+      .meta-pill.done-pill {
+        color: #00d68f;
+        border-color: rgba(0, 214, 143, 0.3);
+        background: rgba(0, 214, 143, 0.07);
+      }
+
+      /* Intro block */
+      .intro-block {
+        background: #111420;
+        border: 1px solid #1a1e30;
+        border-radius: 10px;
+        padding: 14px 16px;
+        font-size: 13px;
+        color: #9aa0b8;
+        line-height: 1.8;
+        margin-bottom: 16px;
+      }
+      .intro-block b {
+        color: #e2e8f0;
+      }
+
+      /* Section title */
+      .section-title {
+        font-size: 10px;
+        font-weight: 700;
+        color: #303560;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 10px;
+      }
+      .section-title::after {
+        content: "";
+        flex: 1;
+        height: 1px;
+        background: #1a1e30;
+      }
+
+      /* Code block */
+      .code-block {
+        background: #080a12;
+        border: 1px solid #1a1e30;
+        border-radius: 10px;
+        overflow: hidden;
+        margin-bottom: 16px;
+      }
+      .code-header {
+        background: #111420;
+        padding: 6px 12px;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        border-bottom: 1px solid #1a1e30;
+      }
+      .traffic-lights {
+        display: flex;
+        gap: 5px;
+      }
+      .tl {
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+      }
+      .code-lang {
+        font-size: 10px;
+        color: #303560;
+        margin-left: auto;
+        font-family: "Courier New", monospace;
+      }
+      .code-block pre {
+        padding: 14px 16px;
+        font-family: "Fira Code", "Courier New", monospace;
+        font-size: 12px;
+        line-height: 1.9;
+        color: #b8c0d8;
+        overflow-x: auto;
+        white-space: pre-wrap;
+        word-break: break-word;
+      }
+
+      /* Tip */
+      .tip-box {
+        font-size: 12px;
+        color: #fbbf24;
+        background: rgba(251, 191, 36, 0.07);
+        border: 1px solid rgba(251, 191, 36, 0.15);
+        border-radius: 8px;
+        padding: 10px 13px;
+        line-height: 1.65;
+        margin-bottom: 16px;
+      }
+
+      /* ── Task Cards ── */
+      .task-card {
+        background: #111420;
+        border: 1px solid #1a1e30;
+        border-radius: 10px;
+        margin-bottom: 10px;
+        overflow: hidden;
+        transition: border-color 0.2s;
+      }
+      .task-card.tc-open {
+        border-color: #4d8dff;
+      }
+      .task-card.tc-pass {
+        border-color: #00d68f;
+      }
+      .task-card.tc-fail {
+        border-color: #ff4d6d;
+      }
+
+      .task-header {
+        display: flex;
+        align-items: flex-start;
+        gap: 10px;
+        padding: 12px 14px;
+        cursor: pointer;
+        user-select: none;
+      }
+      .task-num {
+        width: 24px;
+        height: 24px;
+        border-radius: 6px;
+        background: #1a1e30;
+        border: 1px solid #252840;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 11px;
+        font-weight: 700;
+        color: #505878;
+        flex-shrink: 0;
+        margin-top: 1px;
+        font-family: "Courier New", monospace;
+        transition: all 0.2s;
+      }
+      .task-num.tn-pass {
+        background: rgba(0, 214, 143, 0.12);
+        border-color: rgba(0, 214, 143, 0.3);
+        color: #00d68f;
+      }
+      .task-num.tn-fail {
+        background: rgba(255, 77, 109, 0.12);
+        border-color: rgba(255, 77, 109, 0.3);
+        color: #ff4d6d;
+      }
+      .task-q {
+        font-size: 13px;
+        color: #c8cfe0;
+        flex: 1;
+        line-height: 1.5;
+        padding-top: 2px;
+      }
+      .task-chevron {
+        font-size: 13px;
+        color: #303560;
+        flex-shrink: 0;
+        margin-top: 3px;
+      }
+
+      /* Task body */
+      .task-body {
+        padding: 0 14px 14px;
+        display: none;
+      }
+      .task-body.open {
+        display: block;
+      }
+      .task-desc {
+        font-size: 12px;
+        color: #8892aa;
+        line-height: 1.7;
+        background: #0d0f17;
+        border-radius: 8px;
+        padding: 10px 12px;
+        margin-bottom: 10px;
+        border-left: 2px solid #4d8dff;
+      }
+
+      /* Editor */
+      .editor-wrap {
+        border: 1px solid #1a1e30;
+        border-radius: 8px;
+        overflow: hidden;
+        background: #080a12;
+      }
+      .editor-header {
+        background: #111420;
+        padding: 5px 10px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        border-bottom: 1px solid #1a1e30;
+      }
+      .editor-label {
+        font-size: 10px;
+        color: #303560;
+        font-family: "Courier New", monospace;
+      }
+      .run-btn {
+        background: rgba(0, 214, 143, 0.1);
+        border: 1px solid rgba(0, 214, 143, 0.2);
+        color: #00d68f;
+        padding: 3px 12px;
+        border-radius: 5px;
+        font-size: 11px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: background 0.15s;
+      }
+      .run-btn:hover {
+        background: rgba(0, 214, 143, 0.2);
+      }
+      .code-editor {
+        width: 100%;
+        background: transparent;
+        border: none;
+        outline: none;
+        padding: 12px;
+        font-family: "Fira Code", "Courier New", monospace;
+        font-size: 12px;
+        color: #c3e88d;
+        line-height: 1.85;
+        resize: vertical;
+        min-height: 100px;
+        display: block;
+        caret-color: #00d68f;
+      }
+      .console-output {
+        background: #060810;
+        border-top: 1px solid #1a1e30;
+        padding: 8px 12px;
+        font-family: "Courier New", monospace;
+        font-size: 11px;
+        line-height: 1.75;
+        max-height: 100px;
+        overflow-y: auto;
+        display: none;
+      }
+      .console-output.has-log {
+        display: block;
+      }
+      .log-line {
+        color: #7a8499;
+        word-break: break-all;
+      }
+      .log-err {
+        color: #ff4d6d;
+      }
+
+      /* Submit button */
+      .submit-btn {
+        width: 100%;
+        padding: 11px;
+        border-radius: 8px;
+        background: linear-gradient(90deg, #4d8dff, #a78bff);
+        color: #fff;
+        border: none;
+        font-size: 13px;
+        font-weight: 700;
+        cursor: pointer;
+        margin-top: 8px;
+        letter-spacing: 0.02em;
+        transition:
+          opacity 0.2s,
+          transform 0.1s;
+      }
+      .submit-btn:hover {
+        opacity: 0.88;
+        transform: translateY(-1px);
+      }
+      .submit-btn:active {
+        transform: scale(0.98);
+      }
+      .submit-btn:disabled {
+        opacity: 0.35;
+        cursor: not-allowed;
+        transform: none;
+        background: #252840;
+      }
+
+      /* Grading loader */
+      .grading-msg {
+        font-size: 12px;
+        color: #505878;
+        text-align: center;
+        padding: 8px 0 0;
+        display: none;
+      }
+      .grading-msg.show {
+        display: block;
+      }
+
+      /* Result box */
+      .result-box {
+        border-radius: 8px;
+        padding: 12px 14px;
+        margin-top: 9px;
+        display: none;
+      }
+      .result-box.show {
+        display: block;
+      }
+      .result-box.pass {
+        background: rgba(0, 214, 143, 0.07);
+        border: 1px solid rgba(0, 214, 143, 0.2);
+      }
+      .result-box.fail {
+        background: rgba(255, 77, 109, 0.07);
+        border: 1px solid rgba(255, 77, 109, 0.18);
+      }
+      .result-title {
+        font-weight: 700;
+        font-size: 13px;
+        margin-bottom: 5px;
+      }
+      .result-box.pass .result-title {
+        color: #00d68f;
+      }
+      .result-box.fail .result-title {
+        color: #ff4d6d;
+      }
+      .result-body {
+        font-size: 12px;
+        color: #8892aa;
+        line-height: 1.7;
+      }
+      .result-score {
+        display: inline-block;
+        margin-top: 7px;
+        font-family: "Courier New", monospace;
+        font-size: 11px;
+        color: #505878;
+        background: rgba(0, 0, 0, 0.25);
+        padding: 2px 8px;
+        border-radius: 99px;
+      }
+
+      /* Finish Lesson button */
+      .finish-btn {
+        width: 100%;
+        padding: 13px;
+        border-radius: 10px;
+        background: #111420;
+        border: 1px solid #1a1e30;
+        color: #8892aa;
+        font-size: 13px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.2s;
+        margin-top: 6px;
+      }
+      .finish-btn:hover:not(:disabled) {
+        border-color: #00d68f;
+        color: #00d68f;
+        background: rgba(0, 214, 143, 0.05);
+      }
+      .finish-btn:disabled {
+        opacity: 0.35;
+        cursor: not-allowed;
+      }
+      .finish-btn.completed {
+        background: rgba(0, 214, 143, 0.07);
+        border-color: rgba(0, 214, 143, 0.3);
+        color: #00d68f;
+        cursor: default;
+      }
+      .finish-btn.completed:hover {
+        background: rgba(0, 214, 143, 0.07);
+        color: #00d68f;
+      }
+
+      /* Bottom spacer */
+      .bottom-spacer {
+        height: 40px;
+      }
+    </style>
+  </head>
+  <body>
+    <!-- ═══════════════════════ SIDEBAR ═══════════════════════ -->
+    <aside id="sidebar">
+      <div class="sb-logo">
+        <h1>JS <span>Masterclass</span></h1>
+        <p>10-Week Full Course</p>
+      </div>
+
+      <div class="sb-stats">
+        <div class="stat">
+          <div class="stat-n" id="s-xp">0</div>
+          <div class="stat-l">XP</div>
+        </div>
+        <div class="stat">
+          <div class="stat-n" id="s-streak">0</div>
+          <div class="stat-l">Streak</div>
+        </div>
+        <div class="stat">
+          <div class="stat-n" id="s-done">0</div>
+          <div class="stat-l">Done</div>
+        </div>
+      </div>
+
+      <div class="sb-prog">
+        <div class="prog-row">
+          <span>Progress</span><span id="s-pct">0%</span>
+        </div>
+        <div class="prog-track">
+          <div class="prog-fill" id="s-bar" style="width: 0%"></div>
+        </div>
+      </div>
+
+      <nav class="sb-nav" id="sb-nav"></nav>
+    </aside>
+
+    <!-- ═══════════════════════ MAIN ═══════════════════════ -->
+    <main id="main">
+      <div id="topbar">
+        <div id="breadcrumb">JavaScript Masterclass</div>
+        <div class="xp-pill" id="tb-xp">⚡ 0 XP</div>
+      </div>
+      <div id="content">
+        <div class="content-inner" id="content-inner"></div>
+      </div>
+    </main>
+
+    <script>
+      /* ═══════════════════════════════════════════════════════════════════════════
+   CURRICULUM — 10 Weeks of Lessons
+═══════════════════════════════════════════════════════════════════════════ */
+      const CURRICULUM = [
+        /* ── WEEK 1 ── */
+        {
+          week: 1,
+          title: "Absolute Beginnings",
+          lessons: [
+            {
+              id: "w1l1",
+              title: "What is JavaScript?",
+              icon: "🌐",
+              xp: 40,
+              intro:
+                "JavaScript is the language of the web. It runs in every browser and makes websites interactive. In this lesson you write your very first lines of code!",
+              concept: `// console.log() prints things to the browser console\nconsole.log("Hello, World!");\nconsole.log(2 + 2);         // 4\nconsole.log(typeof "hi");   // "string"\nconsole.log(typeof 42);     // "number"\nconsole.log(typeof true);   // "boolean"`,
+              tip: "💡 JavaScript is case-sensitive. console.log works — Console.Log crashes with an error.",
+              tasks: [
+                {
+                  q: "Print your name to the console",
+                  desc: "Use console.log() with your name as a string inside quotes. The output must not be empty.",
+                  starter: 'console.log("Your Name Here");',
+                  check: (c, o) =>
+                    o.length > 0 &&
+                    !o[0].includes("Error") &&
+                    o[0].trim().length > 0
+                      ? {
+                          pass: true,
+                          score: 100,
+                          fb: "Great start! You just ran your first JavaScript line.",
+                        }
+                      : {
+                          pass: false,
+                          score: 0,
+                          fb: 'Call console.log() with your name. Example: console.log("Alex");',
+                        },
+                },
+                {
+                  q: "Print the result of 15 × 8 — expected: 120",
+                  desc: "Use console.log() to calculate and print 15 multiplied by 8.",
+                  starter: "console.log(15 * 8);",
+                  check: (c, o) =>
+                    o.some((l) => l.trim() === "120")
+                      ? {
+                          pass: true,
+                          score: 100,
+                          fb: "Correct! 15 × 8 = 120. JavaScript works like a calculator.",
+                        }
+                      : {
+                          pass: false,
+                          score: 30,
+                          fb: "Expected 120. Use * for multiplication: console.log(15 * 8);",
+                        },
+                },
+                {
+                  q: "Use typeof to check the type of 42 — expected: 'number'",
+                  desc: "Use the typeof operator on the number 42 and log the result.",
+                  starter: "console.log(typeof 42);",
+                  check: (c, o) =>
+                    o.some((l) => l.trim() === "number")
+                      ? {
+                          pass: true,
+                          score: 100,
+                          fb: "Perfect! typeof 42 returns 'number'. typeof is your type inspector.",
+                        }
+                      : {
+                          pass: false,
+                          score: 20,
+                          fb: "Expected the word 'number'. Try: console.log(typeof 42);",
+                        },
+                },
+              ],
+            },
+            {
+              id: "w1l2",
+              title: "Variables — let & const",
+              icon: "📦",
+              xp: 50,
+              intro:
+                "Variables are named containers for data. Use <b>const</b> for values that won't change and <b>let</b> for values that will. Avoid the old <b>var</b> keyword.",
+              concept: `const name  = "Alex";    // fixed — cannot be reassigned\nlet   score = 0;        // flexible — can be reassigned\n\nscore = 10;              // ✅ OK with let\n// name = "Sam";         ❌ Error — const is fixed!\n\nconsole.log(name, score); // Alex 10`,
+              tip: "💡 Rule of thumb: always start with const. Only switch to let if you need to reassign the value later.",
+              tasks: [
+                {
+                  q: "Declare a const for your city and log it",
+                  desc: "Declare a constant called city with your city name assigned to it, then log it.",
+                  starter: 'const city = "Lagos";\nconsole.log(city);',
+                  check: (c, o) =>
+                    /const\s+city\s*=/.test(c) &&
+                    o.length > 0 &&
+                    o[0].trim().length > 0
+                      ? {
+                          pass: true,
+                          score: 100,
+                          fb: "Nice! const city declared and logged successfully.",
+                        }
+                      : {
+                          pass: false,
+                          score: 20,
+                          fb: "Declare: const city = 'YourCity'; then console.log(city);",
+                        },
+                },
+                {
+                  q: "Declare let score = 0, reassign it to 50, then log it — expected: 50",
+                  desc: "Use let to declare score at 0. Change it to 50 on the next line, then log it.",
+                  starter: "let score = 0;\nscore = 50;\nconsole.log(score);",
+                  check: (c, o) =>
+                    /let\s+score/.test(c) &&
+                    /score\s*=\s*50/.test(c) &&
+                    o.some((l) => l.trim() === "50")
+                      ? {
+                          pass: true,
+                          score: 100,
+                          fb: "let allows reassignment — score updated from 0 to 50.",
+                        }
+                      : {
+                          pass: false,
+                          score: 30,
+                          fb: "let score = 0; then score = 50; then console.log(score);",
+                        },
+                },
+                {
+                  q: "Declare three constants: firstName, lastName, age — log all three",
+                  desc: "Declare three const variables with real values. Log them all in one console.log.",
+                  starter:
+                    'const firstName = "Amara";\nconst lastName  = "Okafor";\nconst age       = 22;\nconsole.log(firstName, lastName, age);',
+                  check: (c, o) =>
+                    /const\s+firstName/.test(c) &&
+                    /const\s+lastName/.test(c) &&
+                    /const\s+age/.test(c) &&
+                    o.length > 0 &&
+                    !o[0].includes("undefined")
+                      ? {
+                          pass: true,
+                          score: 100,
+                          fb: "Perfect! Three const variables declared and logged together.",
+                        }
+                      : {
+                          pass: false,
+                          score: 40,
+                          fb: "Make sure all three const variables have real values.",
+                        },
+                },
+              ],
+            },
+            {
+              id: "w1l3",
+              title: "Data Types",
+              icon: "🔬",
+              xp: 55,
+              intro:
+                "JavaScript has several data types. The main ones: <b>string</b> (text), <b>number</b>, <b>boolean</b> (true/false), <b>null</b> (intentionally empty), <b>undefined</b> (not yet set).",
+              concept: `const str   = "Hello";    // string\nconst num   = 42;         // number\nconst bool  = true;       // boolean\nconst empty = null;       // intentional empty\nlet   unset;              // undefined (declared, not assigned)\n\nconsole.log(typeof str);   // "string"\nconsole.log(typeof num);   // "number"\nconsole.log(typeof bool);  // "boolean"\nconsole.log(typeof null);  // "object" ← famous JS quirk!\nconsole.log(typeof unset); // "undefined"`,
+              tip: "💡 typeof null returns 'object' — this is a famous JavaScript bug that was never fixed.",
+              tasks: [
+                {
+                  q: "Log typeof true then typeof 'hello' — expected: 'boolean' then 'string'",
+                  desc: "Use typeof on true and on any string. Log both on separate lines.",
+                  starter:
+                    'console.log(typeof true);\nconsole.log(typeof "hello");',
+                  check: (c, o) =>
+                    o.some((l) => l.trim() === "boolean") &&
+                    o.some((l) => l.trim() === "string")
+                      ? {
+                          pass: true,
+                          score: 100,
+                          fb: "Correct! typeof true = 'boolean', typeof 'hello' = 'string'.",
+                        }
+                      : {
+                          pass: false,
+                          score: 20,
+                          fb: "Expected 'boolean' then 'string'. Check your typeof calls.",
+                        },
+                },
+                {
+                  q: "Declare a string, number, boolean, and null — log all four",
+                  desc: "Create four variables with different types. Log them all in one line.",
+                  starter:
+                    'const myString  = "JavaScript";\nconst myNumber  = 100;\nconst myBoolean = false;\nconst myNull    = null;\nconsole.log(myString, myNumber, myBoolean, myNull);',
+                  check: (c, o) =>
+                    /const\s+\w+\s*=\s*["'`]/.test(c) &&
+                    /const\s+\w+\s*=\s*\d/.test(c) &&
+                    /=\s*(true|false)/.test(c) &&
+                    /=\s*null/.test(c) &&
+                    o.length > 0
+                      ? {
+                          pass: true,
+                          score: 100,
+                          fb: "Excellent! You used all four core data types in one go.",
+                        }
+                      : {
+                          pass: false,
+                          score: 30,
+                          fb: "Declare a string, number, boolean, and null — all four types.",
+                        },
+                },
+              ],
+            },
+          ],
+        },
+
+        /* ── WEEK 2 ── */
+        {
+          week: 2,
+          title: "Strings & Numbers",
+          lessons: [
+            {
+              id: "w2l1",
+              title: "String Methods",
+              icon: "🔤",
+              xp: 60,
+              intro:
+                "Strings have powerful built-in methods for measuring, transforming, searching, and slicing text. These are used constantly in real applications.",
+              concept: `const msg = "Hello, World!";\n\nmsg.length                  // 13\nmsg.toUpperCase()           // "HELLO, WORLD!"\nmsg.toLowerCase()           // "hello, world!"\nmsg.includes("World")       // true\nmsg.startsWith("Hello")     // true\nmsg.slice(7, 12)            // "World"\nmsg.replace("World", "JS") // "Hello, JS!"\nmsg.split(", ")             // ["Hello", "World!"]\n"  hi  ".trim()             // "hi"`,
+              tip: "💡 .trim() is essential for cleaning user input — people accidentally add spaces.",
+              tasks: [
+                {
+                  q: "Find the length of 'JavaScript is awesome' — expected: 21",
+                  desc: "Store that exact string in a variable and log its .length property.",
+                  starter:
+                    'const str = "JavaScript is awesome";\nconsole.log(str.length);',
+                  check: (c, o) =>
+                    o.some((l) => l.trim() === "21")
+                      ? {
+                          pass: true,
+                          score: 100,
+                          fb: "Correct! 'JavaScript is awesome' has exactly 21 characters.",
+                        }
+                      : {
+                          pass: false,
+                          score: 0,
+                          fb: "Expected 21. Make sure the string is exactly 'JavaScript is awesome'.",
+                        },
+                },
+                {
+                  q: "Convert 'lagos nigeria' to uppercase",
+                  desc: "Use .toUpperCase() on the string 'lagos nigeria' and log it.",
+                  starter:
+                    'const city = "lagos nigeria";\nconsole.log(city.toUpperCase());',
+                  check: (c, o) =>
+                    o.some((l) => l.includes("LAGOS"))
+                      ? {
+                          pass: true,
+                          score: 100,
+                          fb: "toUpperCase() transforms every character to uppercase.",
+                        }
+                      : {
+                          pass: false,
+                          score: 0,
+                          fb: "Use .toUpperCase() on the string.",
+                        },
+                },
+                {
+                  q: "Extract 'World' from 'Hello, World!' using .slice(7, 12)",
+                  desc: "Use .slice() with the correct indexes to get just the word 'World'.",
+                  starter:
+                    'const str = "Hello, World!";\nconsole.log(str.slice(7, 12));',
+                  check: (c, o) =>
+                    o.some((l) => l.trim() === "World")
+                      ? {
+                          pass: true,
+                          score: 100,
+                          fb: "slice(7,12) extracts characters at indexes 7–11 = 'World'.",
+                        }
+                      : {
+                          pass: false,
+                          score: 30,
+                          fb: "Expected 'World'. Use str.slice(7, 12).",
+                        },
+                },
+                {
+                  q: "Split 'apple,banana,cherry' into an array by the comma",
+                  desc: "Use .split(',') to break the string into separate fruit names. Log as JSON.",
+                  starter:
+                    'const fruits = "apple,banana,cherry";\nconsole.log(JSON.stringify(fruits.split(",")));',
+                  check: (c, o) =>
+                    /\.split/.test(c) &&
+                    o.some(
+                      (l) =>
+                        l.includes("apple") &&
+                        l.includes("banana") &&
+                        l.includes("cherry"),
+                    )
+                      ? {
+                          pass: true,
+                          score: 100,
+                          fb: "Correct! split(',') breaks the string at every comma.",
+                        }
+                      : {
+                          pass: false,
+                          score: 20,
+                          fb: "Use .split(',') on the string.",
+                        },
+                },
+              ],
+            },
+            {
+              id: "w2l2",
+              title: "Template Literals",
+              icon: "💬",
+              xp: 55,
+              intro:
+                "Template literals use backtick characters and let you embed variables using <b>${...}</b> syntax. Much cleaner than messy string concatenation.",
+              concept:
+                'const name = "Fatima";\nconst age  = 24;\n\n// Old way — messy\nconsole.log("Hi, I\'m " + name + " and I\'m " + age);\n\n// Template literal — clean!\nconsole.log(`Hi, I\'m ${name} and I\'m ${age}`);\n\n// Expressions work inside ${}\nconsole.log(`Next year: ${age + 1}`);  // 25\nconsole.log(`Is adult: ${age >= 18}`); // true',
+              tip: "💡 You can put any JavaScript expression inside ${} — math, function calls, ternaries.",
+              tasks: [
+                {
+                  q: "Print 'My name is [name] and I am [age] years old.' using a template literal",
+                  desc: "Declare name and age variables. Use backtick template literal with ${} to print the sentence.",
+                  starter:
+                    'const name = "Your Name";\nconst age = 20;\nconsole.log(`My name is ${name} and I am ${age} years old.`);',
+                  check: (c, o) =>
+                    /`/.test(c) &&
+                    /\$\{/.test(c) &&
+                    o.length > 0 &&
+                    o[0].includes("years old")
+                      ? {
+                          pass: true,
+                          score: 100,
+                          fb: "Excellent! Template literal with both variables interpolated correctly.",
+                        }
+                      : {
+                          pass: false,
+                          score: 20,
+                          fb: "Use backticks and ${variableName}. Make sure name and age have real values.",
+                        },
+                },
+                {
+                  q: "Calculate and display birth year inside a template literal",
+                  desc: "Given age and currentYear, use ${currentYear - age} inside backticks to print birth year.",
+                  starter:
+                    "const age = 25;\nconst currentYear = 2025;\nconsole.log(`I was born in ${currentYear - age}`);",
+                  check: (c, o) =>
+                    /\$\{.*-.*\}/.test(c) && o.some((l) => l.includes("born"))
+                      ? {
+                          pass: true,
+                          score: 100,
+                          fb: "Great! You used a math expression inside the template literal.",
+                        }
+                      : {
+                          pass: false,
+                          score: 30,
+                          fb: "Put the calculation inside ${}: e.g. ${currentYear - age}",
+                        },
+                },
+              ],
+            },
+            {
+              id: "w2l3",
+              title: "Numbers & Math Object",
+              icon: "🔢",
+              xp: 65,
+              intro:
+                "JavaScript has one <b>number</b> type for integers and decimals. The built-in <b>Math</b> object provides rounding, random numbers, powers, and more.",
+              concept: `console.log(10 % 3);    // 1  (remainder)\nconsole.log(2 ** 10);  // 1024 (power)\n\nMath.round(4.7);       // 5\nMath.floor(4.9);       // 4 (always rounds down)\nMath.ceil(4.1);        // 5 (always rounds up)\nMath.max(3, 9, 1);     // 9\nMath.min(3, 9, 1);     // 1\nMath.random();         // 0.0 to 0.999...\nMath.sqrt(25);         // 5\nMath.abs(-7);          // 7\nMath.PI;               // 3.14159...`,
+              tip: "💡 Math.floor(Math.random() * 6) + 1 gives a random dice roll from 1 to 6.",
+              tasks: [
+                {
+                  q: "Calculate area of circle with radius 7 using Math.PI — expected: 153.94",
+                  desc: "Formula: π × r². Use Math.PI and ** operator. Round with .toFixed(2).",
+                  starter:
+                    "const r = 7;\nconst area = Math.PI * r ** 2;\nconsole.log(area.toFixed(2));",
+                  check: (c, o) =>
+                    o.some((l) => l.includes("153.94"))
+                      ? {
+                          pass: true,
+                          score: 100,
+                          fb: "Perfect! π × 7² = 153.94 square units.",
+                        }
+                      : {
+                          pass: false,
+                          score: 30,
+                          fb: "Expected 153.94. Use Math.PI * r ** 2 then .toFixed(2).",
+                        },
+                },
+                {
+                  q: "Generate a random integer from 1 to 10 and log it",
+                  desc: "Use Math.random() and Math.floor() to get a whole number between 1 and 10.",
+                  starter:
+                    "const n = Math.floor(Math.random() * 10) + 1;\nconsole.log(n);",
+                  check: (c, o) => {
+                    const n = parseInt(o[0]);
+                    return /Math\.random/.test(c) &&
+                      /Math\.floor/.test(c) &&
+                      !isNaN(n) &&
+                      n >= 1 &&
+                      n <= 10
+                      ? {
+                          pass: true,
+                          score: 100,
+                          fb: `Got ${n}! Math.floor(Math.random()*10)+1 generates integers 1–10.`,
+                        }
+                      : {
+                          pass: false,
+                          score: 20,
+                          fb: "Use Math.floor(Math.random() * 10) + 1",
+                        };
+                  },
+                },
+              ],
+            },
+          ],
+        },
+
+        /* ── WEEK 3 ── */
+        {
+          week: 3,
+          title: "Logic & Control Flow",
+          lessons: [
+            {
+              id: "w3l1",
+              title: "Booleans & Comparisons",
+              icon: "⚖️",
+              xp: 65,
+              intro:
+                "Comparisons produce <b>true</b> or <b>false</b>. Always use <b>===</b> (strict equality) which checks both value AND type. The loose == causes subtle bugs.",
+              concept: `console.log(5 > 3);            // true\nconsole.log(10 === "10");     // false (strict — different types!)\nconsole.log(10 == "10");      // true  (loose — avoid!)\nconsole.log(10 !== "10");     // true\n\nconst x = 15;\nconsole.log(x >= 10 && x <= 20);  // true  (AND)\nconsole.log(x < 5  || x > 10);   // true  (OR)\nconsole.log(!true);               // false (NOT)`,
+              tip: "💡 Always use === not ==. It checks both value AND type, preventing subtle type-coercion bugs.",
+              tasks: [
+                {
+                  q: "Check if 15 is between 10 and 20 using && — expected: true",
+                  desc: "Use a single console.log with && to verify 15 >= 10 AND 15 <= 20.",
+                  starter: "const n = 15;\nconsole.log(n >= 10 && n <= 20);",
+                  check: (c, o) =>
+                    /&&/.test(c) && o.some((l) => l.trim() === "true")
+                      ? {
+                          pass: true,
+                          score: 100,
+                          fb: "Perfect! && checks both conditions simultaneously.",
+                        }
+                      : {
+                          pass: false,
+                          score: 20,
+                          fb: "Use &&: n >= 10 && n <= 20",
+                        },
+                },
+                {
+                  q: "Check if role is 'admin' OR 'editor' using || — expected: true",
+                  desc: "Set role to 'editor'. Use || to check if it equals 'admin' or 'editor'.",
+                  starter:
+                    'const role = "editor";\nconsole.log(role === "admin" || role === "editor");',
+                  check: (c, o) =>
+                    /\|\|/.test(c) && o.some((l) => l.trim() === "true")
+                      ? {
+                          pass: true,
+                          score: 100,
+                          fb: "Correct! || returns true if at least one condition is true.",
+                        }
+                      : {
+                          pass: false,
+                          score: 20,
+                          fb: 'Use: role === "admin" || role === "editor"',
+                        },
+                },
+                {
+                  q: "Prove 10 === '10' is false, but 10 == '10' is true",
+                  desc: "Log both comparisons to show why === is safer than ==.",
+                  starter:
+                    'console.log(10 === "10");  // strict\nconsole.log(10 == "10");   // loose',
+                  check: (c, o) =>
+                    o.some((l) => l.trim() === "false") &&
+                    o.some((l) => l.trim() === "true")
+                      ? {
+                          pass: true,
+                          score: 100,
+                          fb: "Exactly! === checks type too — 10 (number) is not '10' (string).",
+                        }
+                      : {
+                          pass: false,
+                          score: 20,
+                          fb: "Expected false (===) then true (==). Log both comparisons.",
+                        },
+                },
+              ],
+            },
+            {
+              id: "w3l2",
+              title: "If / Else If / Else",
+              icon: "🔀",
+              xp: 70,
+              intro:
+                "Conditional statements let your code make decisions. <b>if</b> runs when true, <b>else if</b> checks another condition, <b>else</b> is the final fallback.",
+              concept: `const score = 78;\n\nif (score >= 90) {\n  console.log("Grade: A");\n} else if (score >= 80) {\n  console.log("Grade: B");\n} else if (score >= 70) {\n  console.log("Grade: C");\n} else {\n  console.log("Grade: F");\n}\n// Output: "Grade: C"`,
+              tip: "💡 Only ONE branch executes — JS stops checking once it finds a true condition.",
+              tasks: [
+                {
+                  q: "Write a grade calculator: A (90+), B (80+), C (70+), F (below 70)",
+                  desc: "Set score to any value. Use if/else if/else to log the correct letter grade.",
+                  starter:
+                    'const score = 85;\nif (score >= 90) {\n  console.log("A");\n} else if (score >= 80) {\n  console.log("B");\n} else if (score >= 70) {\n  console.log("C");\n} else {\n  console.log("F");\n}',
+                  check: (c, o) => {
+                    const s = parseInt(c.match(/score\s*=\s*(\d+)/)?.[1] || 0);
+                    const e =
+                      s >= 90 ? "A" : s >= 80 ? "B" : s >= 70 ? "C" : "F";
+                    return /if\s*\(/.test(c) &&
+                      /else/.test(c) &&
+                      o.some((l) => l.trim() === e)
+                      ? {
+                          pass: true,
+                          score: 100,
+                          fb: `Correct! Score ${s} = Grade ${e}.`,
+                        }
+                      : {
+                          pass: false,
+                          score: 20,
+                          fb: "Build the full if/else if/else chain for A/B/C/F grades.",
+                        };
+                  },
+                },
+                {
+                  q: "Check if a number is positive, negative, or zero",
+                  desc: "Declare n and use if/else to log 'positive', 'negative', or 'zero'.",
+                  starter:
+                    'const n = -5;\nif (n > 0) {\n  console.log("positive");\n} else if (n < 0) {\n  console.log("negative");\n} else {\n  console.log("zero");\n}',
+                  check: (c, o) => {
+                    const n = parseFloat(c.match(/n\s*=\s*(-?\d+)/)?.[1] || 1);
+                    const e = n > 0 ? "positive" : n < 0 ? "negative" : "zero";
+                    return o.some((l) => l.trim() === e)
+                      ? { pass: true, score: 100, fb: `Correct! ${n} is ${e}.` }
+                      : {
+                          pass: false,
+                          score: 20,
+                          fb: "Negative: n < 0. Positive: n > 0. Zero: else.",
+                        };
+                  },
+                },
+              ],
+            },
+            {
+              id: "w3l3",
+              title: "Switch & Ternary",
+              icon: "❓",
+              xp: 60,
+              intro:
+                "The <b>switch</b> statement is a cleaner alternative to long if/else chains. The <b>ternary operator</b> is a one-line shortcut for simple if/else.",
+              concept:
+                'const day = "Monday";\nswitch (day) {\n  case "Monday": console.log("Start of week!"); break;\n  case "Friday": console.log("Weekend soon!"); break;\n  case "Saturday":\n  case "Sunday":  console.log("It\'s the weekend!"); break;\n  default: console.log("Midweek");\n}\n\n// Ternary: condition ? ifTrue : ifFalse\nconst age = 20;\nconst status = age >= 18 ? "adult" : "minor";\nconsole.log(status); // "adult"',
+              tip: "💡 Don't forget break in switch — without it execution 'falls through' to the next case.",
+              tasks: [
+                {
+                  q: "Use a ternary to check if a number is even or odd",
+                  desc: "Declare a number. Use the ternary operator to log 'even' or 'odd'.",
+                  starter:
+                    'const num = 7;\nconst result = num % 2 === 0 ? "even" : "odd";\nconsole.log(result);',
+                  check: (c, o) => {
+                    const n = parseInt(c.match(/num\s*=\s*(\d+)/)?.[1] || 7);
+                    const e = n % 2 === 0 ? "even" : "odd";
+                    return /\?/.test(c) && o.some((l) => l.trim() === e)
+                      ? {
+                          pass: true,
+                          score: 100,
+                          fb: `Correct! ${n} is ${e}. Ternary is perfect for this.`,
+                        }
+                      : {
+                          pass: false,
+                          score: 20,
+                          fb: "Use: num % 2 === 0 ? 'even' : 'odd'",
+                        };
+                  },
+                },
+                {
+                  q: "Write a switch: day number 1–7 maps to day name",
+                  desc: "1='Monday'...7='Sunday'. Set day to a number and log the correct name.",
+                  starter:
+                    'const day = 3;\nswitch(day) {\n  case 1: console.log("Monday"); break;\n  case 2: console.log("Tuesday"); break;\n  case 3: console.log("Wednesday"); break;\n  case 4: console.log("Thursday"); break;\n  case 5: console.log("Friday"); break;\n  case 6: console.log("Saturday"); break;\n  case 7: console.log("Sunday"); break;\n  default: console.log("Invalid day");\n}',
+                  check: (c, o) => {
+                    const days = [
+                      "",
+                      "Monday",
+                      "Tuesday",
+                      "Wednesday",
+                      "Thursday",
+                      "Friday",
+                      "Saturday",
+                      "Sunday",
+                    ];
+                    const n = parseInt(c.match(/day\s*=\s*(\d)/)?.[1] || 1);
+                    const e = days[n] || "Invalid day";
+                    return /switch/.test(c) &&
+                      /break/.test(c) &&
+                      o.some((l) => l.includes(e))
+                      ? {
+                          pass: true,
+                          score: 100,
+                          fb: `Correct! Day ${n} = ${e}.`,
+                        }
+                      : {
+                          pass: false,
+                          score: 20,
+                          fb: "Make sure each case has a break statement.",
+                        };
+                  },
+                },
+              ],
+            },
+          ],
+        },
+
+        /* ── WEEK 4 ── */
+        {
+          week: 4,
+          title: "Functions",
+          lessons: [
+            {
+              id: "w4l1",
+              title: "Function Declarations",
+              icon: "⚙️",
+              xp: 75,
+              intro:
+                "Functions are reusable blocks of code. Define once, call many times. <b>Parameters</b> are inputs, <b>return</b> sends the output back.",
+              concept: `function greet(name) {\n  return \`Hello, \${name}!\`;\n}\nconsole.log(greet("Maya"));   // Hello, Maya!\nconsole.log(greet("Tunde"));  // Hello, Tunde!\n\nfunction add(a, b) { return a + b; }\nconsole.log(add(3, 7)); // 10\n\n// Default parameters\nfunction welcome(name = "stranger") {\n  return \`Welcome, \${name}!\`;\n}\nconsole.log(welcome());        // Welcome, stranger!`,
+              tip: "💡 A function without a return statement gives back undefined. Always think about what yours should return.",
+              tasks: [
+                {
+                  q: "Write function double(n) — returns n * 2. Call with 5. Expected: 10",
+                  desc: "Define the function and call it with 5.",
+                  starter:
+                    "function double(n) {\n  return n * 2;\n}\nconsole.log(double(5));",
+                  check: (c, o) =>
+                    /function\s+double/.test(c) &&
+                    o.some((l) => l.trim() === "10")
+                      ? {
+                          pass: true,
+                          score: 100,
+                          fb: "Correct! double(5) = 10.",
+                        }
+                      : {
+                          pass: false,
+                          score: 20,
+                          fb: "function double(n){ return n * 2; } then console.log(double(5));",
+                        },
+                },
+                {
+                  q: "Write perimeter(w, h) = 2*(w+h). Call with 5 and 3. Expected: 16",
+                  desc: "Create the function and test it.",
+                  starter:
+                    "function perimeter(w, h) {\n  return 2 * (w + h);\n}\nconsole.log(perimeter(5, 3));",
+                  check: (c, o) =>
+                    /function\s+perimeter/.test(c) &&
+                    o.some((l) => l.trim() === "16")
+                      ? { pass: true, score: 100, fb: "Perfect! 2*(5+3) = 16." }
+                      : {
+                          pass: false,
+                          score: 20,
+                          fb: "Expected 16. Formula: 2 * (w + h).",
+                        },
+                },
+                {
+                  q: "Write greet(name='World') with a default param — call with no argument",
+                  desc: "Expected output: 'Hello, World!'",
+                  starter:
+                    'function greet(name = "World") {\n  return `Hello, ${name}!`;\n}\nconsole.log(greet());',
+                  check: (c, o) =>
+                    /=\s*["'`]/.test(c) &&
+                    o.some((l) => l.includes("Hello, World"))
+                      ? {
+                          pass: true,
+                          score: 100,
+                          fb: "Correct! Default parameter kicks in when no argument is passed.",
+                        }
+                      : {
+                          pass: false,
+                          score: 20,
+                          fb: 'function greet(name = "World") { return `Hello, ${name}!`; }',
+                        },
+                },
+              ],
+            },
+            {
+              id: "w4l2",
+              title: "Arrow Functions",
+              icon: "➡️",
+              xp: 70,
+              intro:
+                "Arrow functions are a shorter way to write functions (ES6). For single-expression functions you can drop the braces and the return keyword entirely.",
+              concept: `// Regular function\nfunction add(a, b) { return a + b; }\n\n// Arrow function — same result\nconst add = (a, b) => a + b;\n\n// Single param — parens optional\nconst double = n => n * 2;\n\n// No params\nconst greetWorld = () => "Hello, World!";\n\nconsole.log(add(3, 4));     // 7\nconsole.log(double(6));     // 12`,
+              tip: "💡 Arrow functions don't have their own 'this' — important when working with objects and classes.",
+              tasks: [
+                {
+                  q: "Rewrite function square(n){return n*n;} as an arrow function. Call with 9. Expected: 81",
+                  desc: "Use const and => syntax. No function keyword.",
+                  starter:
+                    "const square = n => n * n;\nconsole.log(square(9));",
+                  check: (c, o) =>
+                    /=>/.test(c) && o.some((l) => l.trim() === "81")
+                      ? {
+                          pass: true,
+                          score: 100,
+                          fb: "Correct! Arrow function and square(9) = 81.",
+                        }
+                      : {
+                          pass: false,
+                          score: 20,
+                          fb: "const square = n => n * n; then console.log(square(9));",
+                        },
+                },
+                {
+                  q: "Write arrow function isLong(str) — returns true if length > 5",
+                  desc: "Test with 'Hello' (false) and 'JavaScript' (true).",
+                  starter:
+                    'const isLong = str => str.length > 5;\nconsole.log(isLong("Hello"));\nconsole.log(isLong("JavaScript"));',
+                  check: (c, o) =>
+                    /=>/.test(c) &&
+                    o.some((l) => l.trim() === "false") &&
+                    o.some((l) => l.trim() === "true")
+                      ? {
+                          pass: true,
+                          score: 100,
+                          fb: "'Hello' (5 chars) = false, 'JavaScript' (10 chars) = true!",
+                        }
+                      : {
+                          pass: false,
+                          score: 20,
+                          fb: "Expected false then true. Check str.length > 5.",
+                        },
+                },
+              ],
+            },
+            {
+              id: "w4l3",
+              title: "Scope & Closures",
+              icon: "🔐",
+              xp: 80,
+              intro:
+                "<b>Scope</b> determines where variables are accessible. <b>Closures</b> let inner functions remember outer variables even after the outer function finishes.",
+              concept: `// Block scope — let lives inside {}\nlet x = 10;\nif (true) {\n  let x = 20;      // different x!\n  console.log(x);  // 20\n}\nconsole.log(x); // 10\n\n// Closure — private counter\nfunction makeCounter() {\n  let count = 0;\n  return () => ++count;  // closes over count\n}\nconst inc = makeCounter();\nconsole.log(inc()); // 1\nconsole.log(inc()); // 2\nconsole.log(inc()); // 3`,
+              tip: "💡 Closures are used everywhere — event handlers, React hooks, module patterns.",
+              tasks: [
+                {
+                  q: "Write makeCounter() — each call to the returned function returns 1, 2, 3...",
+                  desc: "The returned arrow function should increment and return a private count each time.",
+                  starter:
+                    "function makeCounter() {\n  let count = 0;\n  return () => ++count;\n}\nconst inc = makeCounter();\nconsole.log(inc()); // 1\nconsole.log(inc()); // 2\nconsole.log(inc()); // 3",
+                  check: (c, o) =>
+                    o.some((l) => l.trim() === "1") &&
+                    o.some((l) => l.trim() === "2") &&
+                    o.some((l) => l.trim() === "3")
+                      ? {
+                          pass: true,
+                          score: 100,
+                          fb: "Excellent! Closure keeps a private count between calls.",
+                        }
+                      : {
+                          pass: false,
+                          score: 20,
+                          fb: "Expected 1, 2, 3. The inner function closes over the count variable.",
+                        },
+                },
+              ],
+            },
+          ],
+        },
+
+        /* ── WEEK 5 ── */
+        {
+          week: 5,
+          title: "Arrays",
+          lessons: [
+            {
+              id: "w5l1",
+              title: "Array Fundamentals",
+              icon: "📋",
+              xp: 70,
+              intro:
+                "Arrays are ordered lists. Items are accessed by <b>index</b> starting at 0. They have many built-in methods for reading, adding, removing, and searching.",
+              concept: `const fruits = ["apple", "banana", "cherry"];\n\nfruits[0]                // "apple"\nfruits.length            // 3\nfruits.at(-1)            // "cherry" (last item)\nfruits.push("mango")     // add to end\nfruits.pop()             // remove from end\nfruits.unshift("grape")  // add to start\nfruits.shift()           // remove from start\nfruits.includes("banana")// true\nfruits.indexOf("cherry") // 2\nfruits.join(" & ")       // "apple & banana & cherry"`,
+              tip: "💡 .at(-1) is the modern way to get the last element — much cleaner than arr[arr.length-1].",
+              tasks: [
+                {
+                  q: "Create an array of 5 countries — log the first and last",
+                  desc: "Declare an array of 5 country strings. Log index 0 and the last item.",
+                  starter:
+                    'const countries = ["Nigeria","Ghana","Kenya","Egypt","Morocco"];\nconsole.log(countries[0]);\nconsole.log(countries[countries.length - 1]);',
+                  check: (c, o) =>
+                    /\[/.test(c) &&
+                    o.length >= 2 &&
+                    !o.some((l) => l.includes("undefined"))
+                      ? {
+                          pass: true,
+                          score: 100,
+                          fb: "Great! First and last element accessed correctly.",
+                        }
+                      : {
+                          pass: false,
+                          score: 20,
+                          fb: "array[0] for first, array[array.length-1] for last.",
+                        },
+                },
+                {
+                  q: "Start with ['a','b','c'], push 'd', then shift() — log the result",
+                  desc: "push adds to end, shift removes from start. Log the final array as JSON.",
+                  starter:
+                    'const items = ["a","b","c"];\nitems.push("d");\nitems.shift();\nconsole.log(JSON.stringify(items));',
+                  check: (c, o) =>
+                    /push/.test(c) && /shift/.test(c) && o.length > 0
+                      ? {
+                          pass: true,
+                          score: 100,
+                          fb: "push adds to end, shift removes from start. Result: ['b','c','d'].",
+                        }
+                      : {
+                          pass: false,
+                          score: 20,
+                          fb: "Use .push('d') then .shift() then log the array.",
+                        },
+                },
+              ],
+            },
+            {
+              id: "w5l2",
+              title: "map, filter & reduce",
+              icon: "🔧",
+              xp: 90,
+              intro:
+                "<b>map()</b> transforms every element. <b>filter()</b> keeps matching elements. <b>reduce()</b> combines all into one value. The three most important array methods.",
+              concept: `const nums = [1, 2, 3, 4, 5];\n\n// map: transform every item → new array\nconst doubled = nums.map(n => n * 2); // [2,4,6,8,10]\n\n// filter: keep items that pass → new array\nconst evens = nums.filter(n => n % 2 === 0); // [2,4]\n\n// reduce: combine all into one value\nconst total = nums.reduce((sum, n) => sum + n, 0); // 15\n\n// Chain them!\nnums.filter(n => n > 2).map(n => n * 10); // [30,40,50]`,
+              tip: "💡 map/filter/reduce never modify the original array — they always return new ones.",
+              tasks: [
+                {
+                  q: "Use map() to square every number in [1,2,3,4,5] — expected [1,4,9,16,25]",
+                  desc: "Apply .map(n => n * n) and log the result as JSON.",
+                  starter:
+                    "const nums = [1,2,3,4,5];\nconst squared = nums.map(n => n * n);\nconsole.log(JSON.stringify(squared));",
+                  check: (c, o) =>
+                    /\.map/.test(c) && o.some((l) => l.includes("1,4,9,16,25"))
+                      ? { pass: true, score: 100, fb: "Correct! [1,4,9,16,25]" }
+                      : {
+                          pass: false,
+                          score: 20,
+                          fb: "nums.map(n => n * n) should give [1,4,9,16,25].",
+                        },
+                },
+                {
+                  q: "Filter [3,14,7,22,8,19] — keep only numbers > 10. Expected: [14,22,19]",
+                  desc: "Use .filter() and log the result as JSON.",
+                  starter:
+                    "const nums = [3,14,7,22,8,19];\nconst big = nums.filter(n => n > 10);\nconsole.log(JSON.stringify(big));",
+                  check: (c, o) =>
+                    /\.filter/.test(c) &&
+                    o.some(
+                      (l) =>
+                        l.includes("14") &&
+                        l.includes("22") &&
+                        l.includes("19"),
+                    )
+                      ? {
+                          pass: true,
+                          score: 100,
+                          fb: "Correct! [14,22,19] all pass n > 10.",
+                        }
+                      : {
+                          pass: false,
+                          score: 20,
+                          fb: "Use .filter(n => n > 10)",
+                        },
+                },
+                {
+                  q: "Use reduce() to sum [5,10,15,20,25] — expected 75",
+                  desc: "Apply .reduce() with starting value 0. Log the total.",
+                  starter:
+                    "const nums = [5,10,15,20,25];\nconst total = nums.reduce((sum, n) => sum + n, 0);\nconsole.log(total);",
+                  check: (c, o) =>
+                    /\.reduce/.test(c) && o.some((l) => l.trim() === "75")
+                      ? {
+                          pass: true,
+                          score: 100,
+                          fb: "Correct! 5+10+15+20+25 = 75.",
+                        }
+                      : {
+                          pass: false,
+                          score: 20,
+                          fb: "Expected 75. Use .reduce((acc, n) => acc + n, 0).",
+                        },
+                },
+                {
+                  q: "Chain filter then map: from [1–10] get the squares of numbers > 5",
+                  desc: "Filter numbers > 5 then map to n². Expected: [36,49,64,81,100]",
+                  starter:
+                    "const nums = [1,2,3,4,5,6,7,8,9,10];\nconst result = nums.filter(n => n > 5).map(n => n * n);\nconsole.log(JSON.stringify(result));",
+                  check: (c, o) =>
+                    /\.filter/.test(c) &&
+                    /\.map/.test(c) &&
+                    o.some((l) => l.includes("36") && l.includes("100"))
+                      ? {
+                          pass: true,
+                          score: 100,
+                          fb: "Excellent! [36,49,64,81,100] — chaining is powerful!",
+                        }
+                      : {
+                          pass: false,
+                          score: 20,
+                          fb: "Expected [36,49,64,81,100]. Chain .filter(n>5).map(n*n).",
+                        },
+                },
+              ],
+            },
+            {
+              id: "w5l3",
+              title: "find, some, every & forEach",
+              icon: "🔎",
+              xp: 75,
+              intro:
+                "<b>find()</b> returns the first match. <b>some()</b> checks if at least one passes. <b>every()</b> checks if all pass. <b>forEach()</b> loops without returning.",
+              concept: `const users = [\n  { name:"Ali",   age:25 },\n  { name:"Sara",  age:17 },\n  { name:"James", age:32 }\n];\n\nusers.find(u => u.age >= 18);      // { name:"Ali", age:25 }\nusers.some(u => u.age < 18);       // true (Sara)\nusers.every(u => u.age >= 18);     // false (Sara fails)\nusers.findIndex(u => u.age < 18); // 1\n\nusers.forEach(u => {\n  console.log(\`\${u.name} is \${u.age}\`);\n});`,
+              tip: "💡 find returns the item itself. findIndex returns the position number. Use the right one.",
+              tasks: [
+                {
+                  q: "Find the first even number in [7,3,14,9,6] — expected: 14",
+                  desc: "Use .find() with n % 2 === 0 to get the first even number.",
+                  starter:
+                    "const nums = [7,3,14,9,6];\nconst firstEven = nums.find(n => n % 2 === 0);\nconsole.log(firstEven);",
+                  check: (c, o) =>
+                    /\.find/.test(c) && o.some((l) => l.trim() === "14")
+                      ? {
+                          pass: true,
+                          score: 100,
+                          fb: "Correct! 14 is the first even number in the array.",
+                        }
+                      : {
+                          pass: false,
+                          score: 20,
+                          fb: "Expected 14. Use nums.find(n => n % 2 === 0).",
+                        },
+                },
+                {
+                  q: "Check if any number in [1,3,5,7,8] is even — expected: true",
+                  desc: "Use .some() to check if at least one number is even.",
+                  starter:
+                    "const nums = [1,3,5,7,8];\nconsole.log(nums.some(n => n % 2 === 0));",
+                  check: (c, o) =>
+                    /\.some/.test(c) && o.some((l) => l.trim() === "true")
+                      ? {
+                          pass: true,
+                          score: 100,
+                          fb: "Correct! 8 is even, so some() returns true.",
+                        }
+                      : {
+                          pass: false,
+                          score: 20,
+                          fb: "Use .some(n => n % 2 === 0).",
+                        },
+                },
+              ],
+            },
+          ],
+        },
+
+        /* ── WEEK 6 ── */
+        {
+          week: 6,
+          title: "Objects",
+          lessons: [
+            {
+              id: "w6l1",
+              title: "Object Basics",
+              icon: "🗃️",
+              xp: 80,
+              intro:
+                "Objects store related data as key-value pairs. Functions inside objects are called <b>methods</b>. <b>this</b> inside a method refers to the object itself.",
+              concept: `const person = {\n  name: "Amara",\n  age:  28,\n  greet() {\n    return \`Hi, I'm \${this.name}!\`;\n  }\n};\n\nperson.name       // "Amara"   (dot notation)\nperson["age"]     // 28        (bracket notation)\nperson.greet()    // "Hi, I'm Amara!"\n\nperson.country = "Nigeria"; // add property\ndelete person.age;          // remove property\nObject.keys(person)         // ["name","greet","country"]\nObject.values(person)       // ["Amara",fn,"Nigeria"]`,
+              tip: "💡 this inside a method refers to the object. Use regular functions for methods, not arrow functions.",
+              tasks: [
+                {
+                  q: "Create a book object with title, author, year and a getSummary() method",
+                  desc: "getSummary() should use this.title and this.author to return a string. Call and log it.",
+                  starter:
+                    'const book = {\n  title: "Things Fall Apart",\n  author: "Chinua Achebe",\n  year: 1958,\n  getSummary() {\n    return `${this.title} by ${this.author} (${this.year})`;\n  }\n};\nconsole.log(book.getSummary());',
+                  check: (c, o) =>
+                    /this\./.test(c) && o.length > 0 && o[0].length > 5
+                      ? {
+                          pass: true,
+                          score: 100,
+                          fb: "Excellent! Object with method using 'this' works perfectly.",
+                        }
+                      : {
+                          pass: false,
+                          score: 20,
+                          fb: "Make sure getSummary() uses this.title and this.author.",
+                        },
+                },
+                {
+                  q: "Log Object.keys() and Object.values() of any object",
+                  desc: "Create an object with 3+ properties and log both.",
+                  starter:
+                    'const car = { make:"Toyota", model:"Camry", year:2022 };\nconsole.log(JSON.stringify(Object.keys(car)));\nconsole.log(JSON.stringify(Object.values(car)));',
+                  check: (c, o) =>
+                    /Object\.keys/.test(c) &&
+                    /Object\.values/.test(c) &&
+                    o.length >= 2
+                      ? {
+                          pass: true,
+                          score: 100,
+                          fb: "Correct! keys gets property names, values gets their data.",
+                        }
+                      : {
+                          pass: false,
+                          score: 20,
+                          fb: "Use Object.keys(obj) and Object.values(obj).",
+                        },
+                },
+              ],
+            },
+            {
+              id: "w6l2",
+              title: "Destructuring & Spread",
+              icon: "📦",
+              xp: 85,
+              intro:
+                "<b>Destructuring</b> unpacks values from objects/arrays in one line. The <b>spread operator</b> (...) expands them. Both are essential modern JavaScript.",
+              concept: `// Object destructuring\nconst { name, age } = { name:"Zara", age:22, city:"Abuja" };\nconsole.log(name, age); // "Zara" 22\n\n// Array destructuring + rest\nconst [first, ...rest] = [10, 20, 30, 40];\n// first=10, rest=[20,30,40]\n\n// Spread: merge arrays\nconst merged = [...[1,2], ...[3,4]]; // [1,2,3,4]\n\n// Spread: copy/update object\nconst user = { name:"Dan", age:25 };\nconst updated = { ...user, age:26 };`,
+              tip: "💡 Spread to update an object: {...original, updatedKey: newValue} — creates a new object without mutating the original.",
+              tasks: [
+                {
+                  q: "Destructure name and age from a person object — log both on one line",
+                  desc: "Create a person object and destructure name and age from it.",
+                  starter:
+                    'const person = { name:"Emeka", age:30, city:"Enugu" };\nconst { name, age } = person;\nconsole.log(name, age);',
+                  check: (c, o) =>
+                    /const\s*\{/.test(c) &&
+                    o.length > 0 &&
+                    !o[0].includes("undefined")
+                      ? {
+                          pass: true,
+                          score: 100,
+                          fb: "Correct! Destructuring extracts both properties in one clean line.",
+                        }
+                      : {
+                          pass: false,
+                          score: 20,
+                          fb: "const { name, age } = person; then log them.",
+                        },
+                },
+                {
+                  q: "Merge [1,2,3] and [4,5,6] into one array using spread",
+                  desc: "Use the ... spread operator to combine both arrays. Log as JSON.",
+                  starter:
+                    "const a = [1,2,3], b = [4,5,6];\nconst merged = [...a, ...b];\nconsole.log(JSON.stringify(merged));",
+                  check: (c, o) =>
+                    /\.\.\.\w+/.test(c) &&
+                    o.some((l) => l.includes("1,2,3,4,5,6"))
+                      ? {
+                          pass: true,
+                          score: 100,
+                          fb: "Correct! Spread merges arrays cleanly.",
+                        }
+                      : {
+                          pass: false,
+                          score: 20,
+                          fb: "const merged = [...arr1, ...arr2];",
+                        },
+                },
+                {
+                  q: "Copy an object and update one property using spread",
+                  desc: "Given {name:'Dan', age:25}, create a copy with age updated to 26. Log both.",
+                  starter:
+                    'const user = { name:"Dan", age:25 };\nconst updated = { ...user, age:26 };\nconsole.log(JSON.stringify(updated));\nconsole.log(JSON.stringify(user));',
+                  check: (c, o) =>
+                    /\.\.\.\w+/.test(c) &&
+                    o.some((l) => l.includes("26")) &&
+                    o.some((l) => l.includes("25"))
+                      ? {
+                          pass: true,
+                          score: 100,
+                          fb: "Correct! Spread creates a new object — the original is unchanged.",
+                        }
+                      : {
+                          pass: false,
+                          score: 20,
+                          fb: "const updated = { ...user, age:26 }; Then log both.",
+                        },
+                },
+              ],
+            },
+          ],
+        },
+
+        /* ── WEEK 7 ── */
+        {
+          week: 7,
+          title: "Loops",
+          lessons: [
+            {
+              id: "w7l1",
+              title: "for & while Loops",
+              icon: "🔄",
+              xp: 75,
+              intro:
+                "Loops repeat code. The <b>for</b> loop is best when you know the count. <b>while</b> continues as long as a condition stays true.",
+              concept: `for (let i = 0; i < 5; i++) {\n  console.log(i); // 0 1 2 3 4\n}\n\nlet count = 0;\nwhile (count < 3) {\n  console.log(\`Count: \${count}\`);\n  count++;\n}\n\n// break and continue\nfor (let i = 0; i < 10; i++) {\n  if (i === 5) break;         // stop\n  if (i % 2 === 0) continue;  // skip evens\n  console.log(i); // 1, 3\n}`,
+              tip: "💡 Always make while loop conditions eventually false — infinite loops crash the browser!",
+              tasks: [
+                {
+                  q: "Print all even numbers from 2 to 20 using a for loop",
+                  desc: "Loop should log 2, 4, 6, 8, 10, 12, 14, 16, 18, 20",
+                  starter:
+                    "for (let i = 2; i <= 20; i += 2) {\n  console.log(i);\n}",
+                  check: (c, o) => {
+                    const ns = o
+                      .map((l) => parseInt(l.trim()))
+                      .filter((n) => !isNaN(n));
+                    return ns.includes(2) &&
+                      ns.includes(20) &&
+                      ns.every((n) => n % 2 === 0) &&
+                      ns.length === 10
+                      ? {
+                          pass: true,
+                          score: 100,
+                          fb: "Correct! All 10 even numbers 2–20.",
+                        }
+                      : {
+                          pass: false,
+                          score: 20,
+                          fb: "for(let i=2; i<=20; i+=2) — increment by 2 each time.",
+                        };
+                  },
+                },
+                {
+                  q: "Find the first number above 100 divisible by 7 using while — expected: 105",
+                  desc: "Start at 101. Loop while n % 7 !== 0. Log the answer.",
+                  starter:
+                    "let n = 101;\nwhile (n % 7 !== 0) {\n  n++;\n}\nconsole.log(n);",
+                  check: (c, o) =>
+                    /while/.test(c) && o.some((l) => l.trim() === "105")
+                      ? {
+                          pass: true,
+                          score: 100,
+                          fb: "Correct! 105 is the first number above 100 divisible by 7.",
+                        }
+                      : {
+                          pass: false,
+                          score: 20,
+                          fb: "Expected 105. Start n=101, loop while n%7!==0, increment n.",
+                        },
+                },
+              ],
+            },
+            {
+              id: "w7l2",
+              title: "for...of and for...in",
+              icon: "🔁",
+              xp: 70,
+              intro:
+                "<b>for...of</b> iterates values in arrays/strings. <b>for...in</b> iterates an object's keys. Both are cleaner than classic for loops for most cases.",
+              concept: `const fruits = ["apple","banana","cherry"];\n\n// for...of — iterates VALUES\nfor (const fruit of fruits) {\n  console.log(fruit);\n}\n\n// Works on strings too\nfor (const char of "hello") {\n  console.log(char); // h e l l o\n}\n\n// for...in — iterates KEYS\nconst user = { name:"Sam", age:25 };\nfor (const key in user) {\n  console.log(\`\${key}: \${user[key]}\`);\n}`,
+              tip: "💡 for...of for arrays/strings. for...in for objects. Mixing them up is a common mistake.",
+              tasks: [
+                {
+                  q: "Use for...of to log each character in 'Code' on its own line",
+                  desc: "Expected output: C, o, d, e — each on a separate line",
+                  starter:
+                    'for (const char of "Code") {\n  console.log(char);\n}',
+                  check: (c, o) =>
+                    /\sof\s/.test(c) && o.length === 4 && o.join("") === "Code"
+                      ? {
+                          pass: true,
+                          score: 100,
+                          fb: "Correct! for...of iterates each character in the string.",
+                        }
+                      : {
+                          pass: false,
+                          score: 20,
+                          fb: "Expected C, o, d, e — each on own line.",
+                        },
+                },
+                {
+                  q: "Use for...in to print all key: value pairs of an object",
+                  desc: "Create a profile object with 3 properties. Loop through and log each.",
+                  starter:
+                    'const profile = { name:"Kemi", role:"Developer", city:"Lagos" };\nfor (const key in profile) {\n  console.log(`${key}: ${profile[key]}`);\n}',
+                  check: (c, o) =>
+                    /\sin\s/.test(c) && o.length >= 3
+                      ? {
+                          pass: true,
+                          score: 100,
+                          fb: "Correct! for...in loops through every key in the object.",
+                        }
+                      : {
+                          pass: false,
+                          score: 20,
+                          fb: "for (const key in obj) { console.log(key, obj[key]); }",
+                        },
+                },
+              ],
+            },
+          ],
+        },
+
+        /* ── WEEK 8 ── */
+        {
+          week: 8,
+          title: "Async JavaScript",
+          lessons: [
+            {
+              id: "w8l1",
+              title: "Callbacks & Event Loop",
+              icon: "⏱️",
+              xp: 85,
+              intro:
+                "JavaScript is single-threaded but non-blocking. The <b>event loop</b> lets it handle async tasks. Even a 0ms setTimeout runs AFTER all synchronous code.",
+              concept: `console.log("Start");\n\nsetTimeout(() => {\n  console.log("I run after 1 second");\n}, 1000);\n\nconsole.log("End");\n// Output: "Start" → "End" → "I run after 1 second"\n\n// Even 0ms runs AFTER sync code!\nsetTimeout(() => console.log("async"), 0);\nconsole.log("sync");\n// Output: "sync" → "async"`,
+              tip: "💡 Even setTimeout(fn, 0) runs AFTER all synchronous code. That's the event loop.",
+              tasks: [
+                {
+                  q: "Write Start → setTimeout('Delayed', 0ms) → End. Observe the output order.",
+                  desc: "Expected: 'Start' first, then 'End', then 'Delayed' last.",
+                  starter:
+                    'console.log("Start");\nsetTimeout(() => {\n  console.log("Delayed");\n}, 0);\nconsole.log("End");',
+                  check: (c, o) =>
+                    o[0] === "Start" && o[1] === "End"
+                      ? {
+                          pass: true,
+                          score: 100,
+                          fb: "Perfect! Even 0ms delay runs after synchronous code — that's the event loop.",
+                        }
+                      : {
+                          pass: false,
+                          score: 40,
+                          fb: "Expected: Start → End → Delayed. setTimeout queues after sync code.",
+                        },
+                },
+              ],
+            },
+            {
+              id: "w8l2",
+              title: "Promises",
+              icon: "🤝",
+              xp: 100,
+              intro:
+                "A <b>Promise</b> represents a future value — pending, fulfilled, or rejected. Use <b>.then()</b> for success and <b>.catch()</b> for errors.",
+              concept: `const p = new Promise((resolve, reject) => {\n  const ok = true;\n  if (ok) resolve("Data loaded!");\n  else    reject("Error loading!");\n});\n\np.then(data => console.log(data))    // "Data loaded!"\n .catch(err => console.error(err));\n\n// Shorthand\nPromise.resolve(42).then(v => console.log(v)); // 42\nPromise.reject("oops").catch(e => console.log(e));`,
+              tip: "💡 Promise.all([p1,p2]) runs promises in parallel and waits for ALL to resolve.",
+              tasks: [
+                {
+                  q: "Create a Promise that resolves with 'Success!' — log it with .then()",
+                  desc: "Use new Promise with resolve. Chain .then() to log the value.",
+                  starter:
+                    'const p = new Promise((resolve) => {\n  resolve("Success!");\n});\np.then(val => console.log(val));',
+                  check: (c, o) =>
+                    /new\s+Promise/.test(c) &&
+                    /resolve/.test(c) &&
+                    /\.then/.test(c) &&
+                    o.some((l) => l.includes("Success"))
+                      ? {
+                          pass: true,
+                          score: 100,
+                          fb: "Correct! Promise resolved and .then() received the value.",
+                        }
+                      : {
+                          pass: false,
+                          score: 20,
+                          fb: 'new Promise((resolve) => resolve("Success!")).then(v => console.log(v))',
+                        },
+                },
+                {
+                  q: "Create a Promise that rejects — handle with .catch()",
+                  desc: "Call reject() inside the Promise. Handle with .catch(err => ...).",
+                  starter:
+                    'const p = new Promise((resolve, reject) => {\n  reject("Something went wrong!");\n});\np.catch(err => console.log("Caught:", err));',
+                  check: (c, o) =>
+                    /reject/.test(c) &&
+                    /\.catch/.test(c) &&
+                    o.some((l) => l.includes("Caught"))
+                      ? {
+                          pass: true,
+                          score: 100,
+                          fb: "Correct! .catch() handles rejected promises.",
+                        }
+                      : {
+                          pass: false,
+                          score: 20,
+                          fb: "reject('error') in Promise, .catch(err => ...) to handle.",
+                        },
+                },
+              ],
+            },
+            {
+              id: "w8l3",
+              title: "Async / Await",
+              icon: "⚡",
+              xp: 110,
+              intro:
+                "<b>async/await</b> is syntactic sugar over Promises that makes async code read like synchronous code. An async function always returns a Promise.",
+              concept: `async function getData() {\n  try {\n    const value = await Promise.resolve(42);\n    console.log("Got:", value); // Got: 42\n  } catch(err) {\n    console.error("Failed:", err);\n  }\n}\ngetData();\n\n// You can await any Promise\nasync function main() {\n  const res = await fetch("https://api.example.com/data");\n  const json = await res.json();\n  console.log(json);\n}`,
+              tip: "💡 Always wrap await in try/catch — unhandled Promise rejections crash your app.",
+              tasks: [
+                {
+                  q: "Write an async function that awaits Promise.resolve(42) and logs 'Got: 42'",
+                  desc: "Define async function main(). Inside, await a resolved Promise and log the value.",
+                  starter:
+                    'async function main() {\n  const num = await Promise.resolve(42);\n  console.log("Got:", num);\n}\nmain();',
+                  check: (c, o) =>
+                    /async/.test(c) &&
+                    /await/.test(c) &&
+                    o.some((l) => l.includes("42"))
+                      ? {
+                          pass: true,
+                          score: 100,
+                          fb: "Correct! async/await makes async code clean and readable.",
+                        }
+                      : {
+                          pass: false,
+                          score: 20,
+                          fb: "async function main() { const val = await Promise.resolve(42); console.log(val); }",
+                        },
+                },
+                {
+                  q: "Write an async function with try/catch that handles a rejected Promise",
+                  desc: "await a Promise that rejects. Log the error message in catch.",
+                  starter:
+                    'async function main() {\n  try {\n    const val = await Promise.reject("Oops!");\n    console.log(val);\n  } catch(err) {\n    console.log("Caught:", err);\n  }\n}\nmain();',
+                  check: (c, o) =>
+                    /try/.test(c) &&
+                    /catch/.test(c) &&
+                    /await/.test(c) &&
+                    o.some((l) => l.includes("Caught"))
+                      ? {
+                          pass: true,
+                          score: 100,
+                          fb: "Excellent! try/catch inside async functions handles rejections cleanly.",
+                        }
+                      : {
+                          pass: false,
+                          score: 20,
+                          fb: "Wrap the await in try/catch. Log the error in the catch block.",
+                        },
+                },
+              ],
+            },
+          ],
+        },
+
+        /* ── WEEK 9 ── */
+        {
+          week: 9,
+          title: "Error Handling & OOP",
+          lessons: [
+            {
+              id: "w9l1",
+              title: "try / catch / finally",
+              icon: "🛡️",
+              xp: 90,
+              intro:
+                "Errors happen. <b>try...catch</b> handles them gracefully instead of crashing. <b>finally</b> always runs regardless. You can also <b>throw</b> custom errors.",
+              concept: `try {\n  JSON.parse("not valid json");\n} catch (err) {\n  console.error(err.name);     // SyntaxError\n  console.error(err.message);  // what went wrong\n} finally {\n  console.log("Always runs"); // cleanup\n}\n\n// Custom errors\nfunction divide(a, b) {\n  if (b === 0) throw new Error("Cannot divide by zero!");\n  return a / b;\n}\ntry {\n  console.log(divide(10, 0));\n} catch(e) {\n  console.log("Caught:", e.message);\n}`,
+              tip: "💡 Error objects have .name (type e.g. 'SyntaxError') and .message (details). Log both when debugging.",
+              tasks: [
+                {
+                  q: "Wrap JSON.parse on invalid data in try/catch — log a friendly error message",
+                  desc: "Call JSON.parse on invalid JSON. In catch, log 'Parsing failed:' and e.message.",
+                  starter:
+                    'try {\n  JSON.parse("not json");\n} catch(e) {\n  console.log("Parsing failed:", e.message);\n} finally {\n  console.log("Done");\n}',
+                  check: (c, o) =>
+                    /try/.test(c) &&
+                    /catch/.test(c) &&
+                    o.some(
+                      (l) =>
+                        l.toLowerCase().includes("fail") ||
+                        l.includes("Error") ||
+                        l.includes("token"),
+                    )
+                      ? {
+                          pass: true,
+                          score: 100,
+                          fb: "Correct! try/catch handles JSON.parse errors gracefully.",
+                        }
+                      : {
+                          pass: false,
+                          score: 20,
+                          fb: "Wrap JSON.parse('not json') in try/catch. Log message in catch.",
+                        },
+                },
+                {
+                  q: "Write divide(a,b) that throws if b===0 — catch the error",
+                  desc: "throw new Error('Cannot divide by zero'). Wrap the call in try/catch.",
+                  starter:
+                    'function divide(a, b) {\n  if (b === 0) throw new Error("Cannot divide by zero");\n  return a / b;\n}\ntry {\n  console.log(divide(10, 0));\n} catch(e) {\n  console.log("Error:", e.message);\n}',
+                  check: (c, o) =>
+                    /throw/.test(c) &&
+                    /new\s+Error/.test(c) &&
+                    o.some((l) => l.includes("Error") || l.includes("zero"))
+                      ? {
+                          pass: true,
+                          score: 100,
+                          fb: "Correct! Custom errors give meaningful context when things go wrong.",
+                        }
+                      : {
+                          pass: false,
+                          score: 20,
+                          fb: "if(b===0) throw new Error('message'); wrap call in try-catch.",
+                        },
+                },
+              ],
+            },
+            {
+              id: "w9l2",
+              title: "Classes & Inheritance",
+              icon: "🏛️",
+              xp: 120,
+              intro:
+                "Classes are blueprints for objects. <b>extends</b> inherits from another class. <b>super()</b> calls the parent constructor. This is Object-Oriented Programming (OOP).",
+              concept: `class Animal {\n  constructor(name, sound) {\n    this.name  = name;\n    this.sound = sound;\n  }\n  speak() { return \`\${this.name} says \${this.sound}!\`; }\n}\n\nclass Dog extends Animal {\n  constructor(name) {\n    super(name, "Woof"); // must call super() first!\n  }\n  fetch() { return \`\${this.name} fetches!\`; }\n}\n\nconst rex = new Dog("Rex");\nconsole.log(rex.speak());   // Rex says Woof!\nconsole.log(rex.fetch());   // Rex fetches!`,
+              tip: "💡 Always call super() as the FIRST line in a subclass constructor.",
+              tasks: [
+                {
+                  q: "Create a Vehicle class with make, model and a describe() method",
+                  desc: "constructor(make, model). describe() returns a string. Instantiate and log.",
+                  starter:
+                    'class Vehicle {\n  constructor(make, model) {\n    this.make = make;\n    this.model = model;\n  }\n  describe() {\n    return `${this.make} ${this.model}`;\n  }\n}\nconst car = new Vehicle("Toyota","Camry");\nconsole.log(car.describe());',
+                  check: (c, o) =>
+                    /class\s+Vehicle/.test(c) &&
+                    /constructor/.test(c) &&
+                    o.some((l) => l.length > 3)
+                      ? {
+                          pass: true,
+                          score: 100,
+                          fb: "Correct! Class with constructor and method works perfectly.",
+                        }
+                      : {
+                          pass: false,
+                          score: 20,
+                          fb: "class Vehicle { constructor(make,model){...} describe(){ return ... } }",
+                        },
+                },
+                {
+                  q: "Create ElectricCar extending Vehicle — add range, override describe()",
+                  desc: "extends Vehicle. super() in constructor. Add this.range. describe() includes range.",
+                  starter:
+                    'class Vehicle {\n  constructor(make,model){this.make=make;this.model=model;}\n  describe(){return `${this.make} ${this.model}`;}\n}\nclass ElectricCar extends Vehicle {\n  constructor(make, model, range) {\n    super(make, model);\n    this.range = range;\n  }\n  describe() {\n    return `${this.make} ${this.model} — ${this.range}km range`;\n  }\n}\nconsole.log(new ElectricCar("Tesla","Model 3",500).describe());',
+                  check: (c, o) =>
+                    /extends/.test(c) &&
+                    /super/.test(c) &&
+                    o.some((l) => l.includes("500") || l.includes("range"))
+                      ? {
+                          pass: true,
+                          score: 100,
+                          fb: "Excellent! Inheritance with extends and super works correctly.",
+                        }
+                      : {
+                          pass: false,
+                          score: 20,
+                          fb: "class ElectricCar extends Vehicle { super(make,model); this.range=range; }",
+                        },
+                },
+              ],
+            },
+          ],
+        },
+
+        /* ── WEEK 10 ── */
+        {
+          week: 10,
+          title: "Final Projects",
+          lessons: [
+            {
+              id: "w10l1",
+              title: "Advanced Patterns",
+              icon: "🧩",
+              xp: 110,
+              intro:
+                "Combining arrays, objects, map/filter/reduce, and destructuring is the backbone of real-world JavaScript. This lesson brings it all together.",
+              concept: `const users = [\n  { name:"Ali",   age:25, active:true  },\n  { name:"Sara",  age:17, active:false },\n  { name:"James", age:32, active:true  },\n  { name:"Kemi",  age:28, active:true  },\n];\n\n// Get names of active adults\nconst result = users\n  .filter(u => u.active && u.age >= 18)\n  .map(u => u.name);\n// ["Ali","James","Kemi"]\n\n// Group by category using reduce\nconst grouped = users.reduce((acc, u) => {\n  const key = u.active ? "active" : "inactive";\n  (acc[key] = acc[key] || []).push(u.name);\n  return acc;\n}, {});`,
+              tip: "💡 Chaining filter → sort → map is a very common real-world data transformation pattern.",
+              tasks: [
+                {
+                  q: "Filter active adults from users array, map to names — log as JSON",
+                  desc: "Expected: ['Ali','James','Kemi'] — Sara is underage, only active users.",
+                  starter:
+                    'const users = [\n  { name:"Ali",   age:25, active:true  },\n  { name:"Sara",  age:17, active:false },\n  { name:"James", age:32, active:true  },\n  { name:"Kemi",  age:28, active:true  },\n];\nconst result = users\n  .filter(u => u.active && u.age >= 18)\n  .map(u => u.name);\nconsole.log(JSON.stringify(result));',
+                  check: (c, o) =>
+                    /\.filter/.test(c) &&
+                    /\.map/.test(c) &&
+                    o.some(
+                      (l) =>
+                        l.includes("Ali") &&
+                        l.includes("James") &&
+                        !l.includes("Sara"),
+                    )
+                      ? {
+                          pass: true,
+                          score: 100,
+                          fb: "Perfect! filter kept active adults, map extracted their names.",
+                        }
+                      : {
+                          pass: false,
+                          score: 20,
+                          fb: 'Expected ["Ali","James","Kemi"]. filter(active && age>=18).map(u=>u.name).',
+                        },
+                },
+                {
+                  q: "Use reduce() to group products by category",
+                  desc: "Group the products array into {electronics:[...], clothing:[...]}",
+                  starter:
+                    'const products = [\n  { name:"Phone",  category:"electronics" },\n  { name:"Shirt",  category:"clothing" },\n  { name:"Laptop", category:"electronics" },\n  { name:"Jeans",  category:"clothing" },\n];\nconst grouped = products.reduce((acc, item) => {\n  acc[item.category] = acc[item.category] || [];\n  acc[item.category].push(item.name);\n  return acc;\n}, {});\nconsole.log(JSON.stringify(grouped));',
+                  check: (c, o) =>
+                    /\.reduce/.test(c) &&
+                    o.some(
+                      (l) =>
+                        l.includes("electronics") && l.includes("clothing"),
+                    )
+                      ? {
+                          pass: true,
+                          score: 100,
+                          fb: "Excellent! reduce() for grouping is a very common real-world pattern.",
+                        }
+                      : {
+                          pass: false,
+                          score: 20,
+                          fb: "Use reduce() to build an object grouped by category.",
+                        },
+                },
+              ],
+            },
+            {
+              id: "w10l2",
+              title: "Optional Chaining & Nullish",
+              icon: "✨",
+              xp: 90,
+              intro:
+                "<b>Optional chaining (?.)</b> safely accesses nested properties without crashing. <b>Nullish coalescing (??)</b> provides fallback values for null/undefined.",
+              concept: `// Optional chaining — safe deep access\nconst user = { address: { city: "Lagos" } };\nconsole.log(user?.address?.city);  // "Lagos"\nconsole.log(user?.phone?.number);  // undefined (no crash!)\n\n// Nullish coalescing — fallback\nconst username = null;\nconsole.log(username ?? "Guest");  // "Guest"\n\nconst count = 0;\nconsole.log(count ?? 10); // 0 (0 is NOT null/undefined!)\n\n// Logical assignment\nlet x = null;\nx ??= 42; // assign only if null/undefined\nconsole.log(x); // 42`,
+              tip: "💡 Optional chaining (?.) is a game-changer — it stops crashes when accessing deeply nested data.",
+              tasks: [
+                {
+                  q: "Safely access a nested property that doesn't exist using ?.",
+                  desc: "Use ?. to access user?.phone?.number. Should log undefined, not crash.",
+                  starter:
+                    'const user = { name:"Alex", address:{ city:"Lagos" } };\nconsole.log(user?.address?.city);   // "Lagos"\nconsole.log(user?.phone?.number);   // undefined',
+                  check: (c, o) =>
+                    /\?\./.test(c) &&
+                    o.some((l) => l.includes("Lagos")) &&
+                    o.some((l) => l.trim() === "undefined")
+                      ? {
+                          pass: true,
+                          score: 100,
+                          fb: "Correct! Optional chaining returns undefined instead of crashing.",
+                        }
+                      : {
+                          pass: false,
+                          score: 20,
+                          fb: "Use ?. for safe access. user?.phone?.number should give undefined.",
+                        },
+                },
+                {
+                  q: "Use ?? to provide fallback values for null and undefined — but not 0",
+                  desc: "Test ?? with null, undefined, and 0. Note: 0 is NOT nullish, so ?? won't replace it.",
+                  starter:
+                    'const a = null;\nconst b = undefined;\nconst c = 0;\nconsole.log(a ?? "default A"); // "default A"\nconsole.log(b ?? "default B"); // "default B"\nconsole.log(c ?? "default C"); // 0',
+                  check: (c, o) =>
+                    /\?\?/.test(c) &&
+                    o.some((l) => l.includes("default")) &&
+                    o.some((l) => l.trim() === "0")
+                      ? {
+                          pass: true,
+                          score: 100,
+                          fb: "Correct! ?? only replaces null/undefined — 0 passes through.",
+                        }
+                      : {
+                          pass: false,
+                          score: 20,
+                          fb: "Expected defaults for null/undefined, but 0 should stay as 0.",
+                        },
+                },
+              ],
+            },
+            {
+              id: "w10l3",
+              title: "Final Project: Todo App",
+              icon: "✅",
+              xp: 200,
+              intro:
+                "Build a complete Todo application combining everything you've learned: arrays, objects, functions, closures, and higher-order methods. Your graduation project!",
+              concept: `let todos = [];\nlet nextId = 1;\n\nfunction addTodo(text) {\n  todos.push({ id:nextId++, text, done:false });\n  console.log(\`Added: "\${text}"\`);\n}\nfunction toggleTodo(id) {\n  const t = todos.find(t => t.id === id);\n  if (t) t.done = !t.done;\n}\nfunction removeTodo(id) {\n  todos = todos.filter(t => t.id !== id);\n}\nfunction getRemaining() {\n  return todos.filter(t => !t.done).length;\n}`,
+              tip: "💡 Once it works, try adding: edit todo text, filter done/undone, sort by creation date.",
+              tasks: [
+                {
+                  q: "Build the full Todo app: add 3 tasks, toggle one, remove one, log remaining count",
+                  desc: "Implement all 4 functions. Add 3 todos, toggle id 1 done, remove id 2, log remaining count and names.",
+                  starter:
+                    'let todos = [];\nlet nextId = 1;\n\nfunction addTodo(text) {\n  todos.push({ id: nextId++, text, done: false });\n}\nfunction toggleTodo(id) {\n  const t = todos.find(t => t.id === id);\n  if (t) t.done = !t.done;\n}\nfunction removeTodo(id) {\n  todos = todos.filter(t => t.id !== id);\n}\nfunction getRemaining() {\n  return todos.filter(t => !t.done).length;\n}\n\naddTodo("Learn JavaScript");\naddTodo("Build a project");\naddTodo("Get a job");\n\ntoggleTodo(1);\nremoveTodo(2);\n\nconsole.log("Remaining:", getRemaining());\nconsole.log("Todos:", todos.map(t => t.text).join(", "));',
+                  check: (c, o) => {
+                    const hasAll =
+                      /addTodo/.test(c) &&
+                      /toggleTodo/.test(c) &&
+                      /removeTodo/.test(c) &&
+                      /getRemaining/.test(c);
+                    const hasOut =
+                      o.some((l) => l.includes("Remaining")) &&
+                      o.some(
+                        (l) =>
+                          l.includes("Todos") ||
+                          l.includes("job") ||
+                          l.includes("Get"),
+                      );
+                    return hasAll && hasOut
+                      ? {
+                          pass: true,
+                          score: 100,
+                          fb: "🎉 INCREDIBLE! You built a complete Todo app and finished the 10-Week JS Masterclass! You are ready to build real projects. Next: React, Node.js, or your own project!",
+                        }
+                      : {
+                          pass: false,
+                          score: 20,
+                          fb: "Implement all 4 functions. Add 3 todos, toggle 1, remove 1, log remaining count and names.",
+                        };
+                  },
+                },
+              ],
+            },
+          ],
+        },
+      ];
+
+      /* ═══════════════════════════════════════════════════════════════════════════
+   STATE
+═══════════════════════════════════════════════════════════════════════════ */
+      const STATE = {
+        xp: 0,
+        streak: 0,
+        completed: {}, // { lessonId: true }
+        taskResults: {}, // { "lessonId__taskIndex": {pass,score,fb} }
+        activeId: null,
+        openWeeks: { 0: true },
+        codes: {}, // { "lessonId__taskIndex": code string }
+      };
+
+      function totalLessons() {
+        return CURRICULUM.reduce((s, w) => s + w.lessons.length, 0);
+      }
+      function doneCount() {
+        return Object.keys(STATE.completed).length;
+      }
+      function weekUnlocked(wi) {
+        if (wi === 0) return true;
+        return CURRICULUM[wi - 1].lessons.every((l) => STATE.completed[l.id]);
+      }
+      function lessonUnlocked(wi, li) {
+        if (!weekUnlocked(wi)) return false;
+        if (li === 0) return true;
+        return (
+          !!STATE.completed[CURRICULUM[wi].lessons[li - 1].id] ||
+          !!STATE.completed[CURRICULUM[wi].lessons[li].id]
+        );
+      }
+      function tKey(lessonId, ti) {
+        return `${lessonId}__${ti}`;
+      }
+      function getCode(lessonId, ti) {
+        const k = tKey(lessonId, ti);
+        if (STATE.codes[k] !== undefined) return STATE.codes[k];
+        for (const wk of CURRICULUM)
+          for (const ls of wk.lessons)
+            if (ls.id === lessonId) return ls.tasks[ti]?.starter || "";
+        return "";
+      }
+
+      /* ═══════════════════════════════════════════════════════════════════════════
+   SAFE CODE RUNNER
+═══════════════════════════════════════════════════════════════════════════ */
+      function runCode(code) {
+        const logs = [];
+        const orig = {
+          log: console.log,
+          error: console.error,
+          warn: console.warn,
+        };
+        console.log = (...a) => {
+          logs.push(
+            a
+              .map((x) =>
+                typeof x === "object" ? JSON.stringify(x) : String(x),
+              )
+              .join(" "),
+          );
+          orig.log(...a);
+        };
+        console.error = (...a) => {
+          logs.push(a.join(" "));
+        };
+        console.warn = (...a) => {
+          logs.push("⚠ " + a.join(" "));
+        };
+        try {
+          eval(code);
+        } catch (e) {
+          // eslint-disable-line no-eval
+          logs.push("Error: " + e.toString());
+        } finally {
+          console.log = orig.log;
+          console.error = orig.error;
+          console.warn = orig.warn;
+        }
+        return logs;
+      }
+
+      /* ═══════════════════════════════════════════════════════════════════════════
+   AI GRADING (Anthropic API)
+═══════════════════════════════════════════════════════════════════════════ */
+      async function getAIFeedback(task, code, logs, localResult) {
+        try {
+          const res = await fetch("https://api.anthropic.com/v1/messages", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              model: "claude-sonnet-4-20250514",
+              max_tokens: 250,
+              system:
+                "You are a warm, encouraging JavaScript tutor grading a student's code. Write exactly 2-3 short sentences. If passed: celebrate and explain WHY the code is correct. If failed: explain the problem clearly and give ONE specific fix. Plain text only, no markdown.",
+              messages: [
+                {
+                  role: "user",
+                  content: `Task: ${task.q}\nDescription: ${task.desc}\n\nCode:\n${code}\n\nOutput: ${logs.join(", ") || "(none)"}\n\nPassed: ${localResult.pass}\nScore: ${localResult.score}/100`,
+                },
+              ],
+            }),
+          });
+          const d = await res.json();
+          const text = d?.content?.[0]?.text;
+          if (text) return text;
+        } catch (_) {
+          /* network issue — use local feedback */
+        }
+        return localResult.fb;
+      }
+
+      /* ═══════════════════════════════════════════════════════════════════════════
+   RENDER — SIDEBAR
+═══════════════════════════════════════════════════════════════════════════ */
+      function renderSidebar() {
+        const tot = totalLessons(),
+          done = doneCount(),
+          pct = Math.round((done / tot) * 100);
+        document.getElementById("s-xp").textContent = STATE.xp;
+        document.getElementById("s-streak").textContent = STATE.streak;
+        document.getElementById("s-done").textContent = done;
+        document.getElementById("s-pct").textContent = pct + "%";
+        document.getElementById("s-bar").style.width = pct + "%";
+        document.getElementById("tb-xp").textContent = "⚡ " + STATE.xp + " XP";
+
+        const nav = document.getElementById("sb-nav");
+        nav.innerHTML = CURRICULUM.map((wk, wi) => {
+          const unlocked = weekUnlocked(wi);
+          const open = !!STATE.openWeeks[wi];
+          const allDone = wk.lessons.every((l) => STATE.completed[l.id]);
+          const dotClass = allDone
+            ? "done"
+            : open && unlocked
+              ? "active-wk"
+              : "";
+          const nameClass = open ? "open" : "";
+          const arrClass = open ? "open" : "";
+
+          let lessonsHTML = "";
+          if (open) {
+            if (!unlocked) {
+              lessonsHTML = `<div class="week-locked-msg">Complete Week ${wi} first</div>`;
+            } else {
+              lessonsHTML = wk.lessons
+                .map((ls, li) => {
+                  const isDone = !!STATE.completed[ls.id];
+                  const locked = !lessonUnlocked(wi, li);
+                  const isActive = STATE.activeId === ls.id;
+                  return `<div class="lesson-item${isActive ? " active" : ""}${locked ? " locked" : ""}"
+                    onclick="${locked ? "" : `selectLesson('${ls.id}')`}">
+            <span class="li-icon">${ls.icon}</span>
+            <span class="li-name">${ls.title}</span>
+            ${isDone ? '<span class="li-done">✓</span>' : ""}
+            ${locked ? '<span class="li-lock">🔒</span>' : ""}
+          </div>`;
+                })
+                .join("");
+            }
+          }
+
+          return `<div class="week-group">
+      <div class="week-header" onclick="toggleWeek(${wi})">
+        <div class="week-dot ${dotClass}"></div>
+        <span class="week-name ${nameClass}">W${wi + 1}: ${wk.title}</span>
+        <span class="week-arrow ${arrClass}">›</span>
+      </div>
+      <div>${lessonsHTML}</div>
+    </div>`;
+        }).join("");
+      }
+
+      /* ═══════════════════════════════════════════════════════════════════════════
+   RENDER — WELCOME
+═══════════════════════════════════════════════════════════════════════════ */
+      function renderWelcome() {
+        document.getElementById("breadcrumb").innerHTML =
+          "JavaScript Masterclass";
+        document.getElementById("content-inner").innerHTML = `
+    <div class="welcome">
+      <h2>Welcome to <span>JS Masterclass</span> 🚀</h2>
+      <p>A complete 10-week JavaScript course. Every lesson has a clear explanation, example code, and hands-on coding tasks that are graded instantly with AI-powered feedback.</p>
+      <p>Lessons unlock progressively — complete one week to unlock the next. Click any lesson in the left sidebar to begin.</p>
+      <div class="welcome-grid">
+        <div class="wcard"><div class="wcard-icon">📚</div><div class="wcard-title">10 Weeks</div><div class="wcard-desc">Structured from total beginner to real-world projects</div></div>
+        <div class="wcard"><div class="wcard-icon">💻</div><div class="wcard-title">Live Editor</div><div class="wcard-desc">Write and run JavaScript directly in the page — no setup needed</div></div>
+        <div class="wcard"><div class="wcard-icon">🤖</div><div class="wcard-title">AI Grading</div><div class="wcard-desc">Submit tasks for instant AI-powered personalised feedback</div></div>
+        <div class="wcard"><div class="wcard-icon">⚡</div><div class="wcard-title">XP & Streak</div><div class="wcard-desc">Earn XP for every completed lesson — track your progress</div></div>
+      </div>
+      <button class="start-btn" onclick="selectLesson('w1l1')">Start Week 1 →</button>
+    </div>`;
+      }
+
+      /* ═══════════════════════════════════════════════════════════════════════════
+   RENDER — LESSON
+═══════════════════════════════════════════════════════════════════════════ */
+      function renderLesson(id) {
+        let ls = null,
+          wi = 0;
+        for (let w = 0; w < CURRICULUM.length; w++) {
+          for (const l of CURRICULUM[w].lessons) {
+            if (l.id === id) {
+              ls = l;
+              wi = w;
+              break;
+            }
+          }
+          if (ls) break;
+        }
+        if (!ls) return;
+
+        const wk = CURRICULUM[wi];
+        const isDone = !!STATE.completed[id];
+        const allPass = ls.tasks.every(
+          (_, ti) => STATE.taskResults[tKey(id, ti)]?.pass,
+        );
+
+        document.getElementById("breadcrumb").innerHTML =
+          `Week ${wi + 1}: ${wk.title} <b>› ${ls.title}</b>`;
+
+        const tasksHTML = ls.tasks
+          .map((task, ti) => {
+            const k = tKey(id, ti);
+            const res = STATE.taskResults[k];
+            const code = getCode(id, ti);
+            return `
+      <div class="task-card${res ? (res.pass ? " tc-pass" : " tc-fail") : ""}" id="tc-${id}-${ti}">
+        <div class="task-header" onclick="toggleTask('${id}',${ti})">
+          <div class="task-num${res ? (res.pass ? " tn-pass" : " tn-fail") : ""}" id="tn-${id}-${ti}">
+            ${res ? (res.pass ? "✓" : "✗") : ti + 1}
+          </div>
+          <div class="task-q">${task.q}</div>
+          <span class="task-chevron" id="tch-${id}-${ti}">▼</span>
+        </div>
+        <div class="task-body" id="tb-${id}-${ti}">
+          <div class="task-desc">${task.desc}</div>
+          <div class="editor-wrap">
+            <div class="editor-header">
+              <span class="editor-label">javascript — write your code below ↓</span>
+              <button class="run-btn" onclick="handleRun('${id}',${ti})">▶ Run</button>
+            </div>
+            <textarea class="code-editor" id="ed-${id}-${ti}"
+              oninput="STATE.codes['${k}']=this.value"
+              spellcheck="false">${escHtml(code)}</textarea>
+            <div class="console-output" id="con-${id}-${ti}"></div>
+          </div>
+          <button class="submit-btn" id="sub-${id}-${ti}"
+            onclick="handleSubmit('${id}',${ti})">Submit &amp; Grade ↗</button>
+          <div class="grading-msg" id="grd-${id}-${ti}">Grading your code...</div>
+          <div class="result-box${res ? " show " + (res.pass ? "pass" : "fail") : ""}" id="res-${id}-${ti}">
+            ${
+              res
+                ? `
+              <div class="result-title">${res.pass ? "✅ Passed!" : "❌ Not quite"}</div>
+              <div class="result-body">${escHtml(res.fb)}</div>
+              <div class="result-score">Score: ${res.score}/100</div>`
+                : ""
+            }
+          </div>
+        </div>
+      </div>`;
+          })
+          .join("");
+
+        document.getElementById("content-inner").innerHTML = `
+    <div class="lesson-week-tag">Week ${wi + 1} — ${wk.title}</div>
+    <h2 class="lesson-title">${ls.icon} ${ls.title}</h2>
+    <div class="lesson-meta">
+      <span class="meta-pill">⚡ ${ls.xp} XP</span>
+      <span class="meta-pill">📋 ${ls.tasks.length} task${ls.tasks.length > 1 ? "s" : ""}</span>
+      ${isDone ? '<span class="meta-pill done-pill">✓ Completed</span>' : ""}
+    </div>
+    <div class="intro-block">${ls.intro}</div>
+    <div class="section-title">📖 Concept</div>
+    <div class="code-block">
+      <div class="code-header">
+        <div class="traffic-lights">
+          <div class="tl" style="background:#ff5f57"></div>
+          <div class="tl" style="background:#febc2e"></div>
+          <div class="tl" style="background:#28c840"></div>
+        </div>
+        <span class="code-lang">javascript</span>
+      </div>
+      <pre>${escHtml(ls.concept)}</pre>
+    </div>
+    <div class="tip-box">${ls.tip}</div>
+    <div class="section-title">✏️ Your Tasks</div>
+    ${tasksHTML}
+    <button class="finish-btn${isDone ? " completed" : ""}"
+      id="fin-btn"
+      ${isDone || !allPass ? "disabled" : ""}
+      onclick="handleFinish('${id}',${ls.xp})">
+      ${
+        isDone
+          ? "✅ Lesson Completed (+" + ls.xp + " XP earned)"
+          : allPass
+            ? "🏆 Mark Lesson Complete"
+            : "Complete all tasks to unlock"
+      }
+    </button>
+    <div class="bottom-spacer"></div>`;
+
+        document.getElementById("content").scrollTop = 0;
+      }
+
+      /* ═══════════════════════════════════════════════════════════════════════════
+   HELPERS — HTML escape
+═══════════════════════════════════════════════════════════════════════════ */
+      function escHtml(s) {
+        return String(s)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;");
+      }
+
+      /* ═══════════════════════════════════════════════════════════════════════════
+   EVENT HANDLERS
+═══════════════════════════════════════════════════════════════════════════ */
+      function toggleWeek(wi) {
+        STATE.openWeeks[wi] = !STATE.openWeeks[wi];
+        renderSidebar();
+      }
+
+      function selectLesson(id) {
+        STATE.activeId = id;
+        renderSidebar();
+        renderLesson(id);
+      }
+
+      function toggleTask(lessonId, ti) {
+        const body = document.getElementById(`tb-${lessonId}-${ti}`);
+        const chev = document.getElementById(`tch-${lessonId}-${ti}`);
+        const card = document.getElementById(`tc-${lessonId}-${ti}`);
+        const isOpen = body.classList.contains("open");
+        body.classList.toggle("open");
+        chev.textContent = isOpen ? "▼" : "▲";
+        if (!isOpen) card.classList.add("tc-open");
+        else card.classList.remove("tc-open");
+      }
+
+      function handleRun(lessonId, ti) {
+        const ta = document.getElementById(`ed-${lessonId}-${ti}`);
+        const code = ta ? ta.value : getCode(lessonId, ti);
+        const logs = runCode(code);
+        const con = document.getElementById(`con-${lessonId}-${ti}`);
+        con.classList.add("has-log");
+        con.innerHTML = logs.length
+          ? logs
+              .map(
+                (l) =>
+                  `<div class="${l.startsWith("Error") ? "log-err" : "log-line"}">${escHtml(l)}</div>`,
+              )
+              .join("")
+          : `<div class="log-line">(no output)</div>`;
+      }
+
+      async function handleSubmit(lessonId, ti) {
+        const ta = document.getElementById(`ed-${lessonId}-${ti}`);
+        const code = ta ? ta.value : getCode(lessonId, ti);
+
+        // Run and show output
+        const logs = runCode(code);
+        const con = document.getElementById(`con-${lessonId}-${ti}`);
+        con.classList.add("has-log");
+        con.innerHTML = logs.length
+          ? logs
+              .map(
+                (l) =>
+                  `<div class="${l.startsWith("Error") ? "log-err" : "log-line"}">${escHtml(l)}</div>`,
+              )
+              .join("")
+          : `<div class="log-line">(no output)</div>`;
+
+        // Find the task
+        let task = null;
+        for (const wk of CURRICULUM)
+          for (const ls of wk.lessons)
+            if (ls.id === lessonId) task = ls.tasks[ti];
+        if (!task) return;
+
+        // Disable button, show loading
+        const subBtn = document.getElementById(`sub-${lessonId}-${ti}`);
+        const grdMsg = document.getElementById(`grd-${lessonId}-${ti}`);
+        const resBox = document.getElementById(`res-${lessonId}-${ti}`);
+        subBtn.disabled = true;
+        grdMsg.classList.add("show");
+        resBox.className = "result-box";
+        resBox.innerHTML = "";
+
+        // Run local check
+        let result;
+        try {
+          result = task.check(code, logs);
+        } catch (e) {
+          result = { pass: false, score: 0, fb: "Checker error: " + e.message };
+        }
+
+        // Get AI feedback (enriches the local result)
+        result.fb = await getAIFeedback(task, code, logs, result);
+
+        // Save result
+        STATE.taskResults[tKey(lessonId, ti)] = result;
+
+        // Update UI
+        subBtn.disabled = false;
+        grdMsg.classList.remove("show");
+
+        resBox.className = `result-box show ${result.pass ? "pass" : "fail"}`;
+        resBox.innerHTML = `
+    <div class="result-title">${result.pass ? "✅ Passed!" : "❌ Not quite"}</div>
+    <div class="result-body">${escHtml(result.fb)}</div>
+    <div class="result-score">Score: ${result.score}/100</div>`;
+
+        // Update task card & number badge
+        const card = document.getElementById(`tc-${lessonId}-${ti}`);
+        const num = document.getElementById(`tn-${lessonId}-${ti}`);
+        card.className = `task-card tc-open ${result.pass ? "tc-pass" : "tc-fail"}`;
+        num.className = `task-num ${result.pass ? "tn-pass" : "tn-fail"}`;
+        num.textContent = result.pass ? "✓" : "✗";
+
+        // Check if all tasks passed — unlock finish button
+        let ls = null;
+        for (const wk of CURRICULUM)
+          for (const l of wk.lessons) if (l.id === lessonId) ls = l;
+        if (ls) {
+          const allPass = ls.tasks.every(
+            (_, i) => STATE.taskResults[tKey(lessonId, i)]?.pass,
+          );
+          const finBtn = document.getElementById("fin-btn");
+          if (finBtn && allPass && !STATE.completed[lessonId]) {
+            finBtn.disabled = false;
+            finBtn.textContent = "🏆 Mark Lesson Complete";
+          }
+        }
+      }
+
+      function handleFinish(lessonId, xpVal) {
+        if (STATE.completed[lessonId]) return;
+        STATE.completed[lessonId] = true;
+        STATE.xp += xpVal;
+        STATE.streak += 1;
+        renderSidebar();
+        renderLesson(lessonId);
+      }
+
+      /* ═══════════════════════════════════════════════════════════════════════════
+   INIT
+═══════════════════════════════════════════════════════════════════════════ */
+      renderSidebar();
+      renderWelcome();
+    </script>
+  </body>
+</html>
